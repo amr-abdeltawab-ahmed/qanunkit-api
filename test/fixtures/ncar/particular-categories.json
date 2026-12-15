@@ -1,0 +1,57 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "name_ar": "مجلس التعاون الخليجي",
+   "name_en": "Gulf Cooperation Council of the Gulf States"
+  },
+  {
+   "id": 2,
+   "name_ar": "غير السعوديين",
+   "name_en": "Non-Saudis"
+  },
+  {
+   "id": 3,
+   "name_ar": "التعريفات والرسوم",
+   "name_en": "Tariffs and Fees"
+  },
+  {
+   "id": 4,
+   "name_ar": "الشركات السعودية المساهمة",
+   "name_en": "Saudi Joint Stock Companies"
+  },
+  {
+   "id": 5,
+   "name_ar": "الأبحاث والدراسات ",
+   "name_en": "Research and Studies"
+  },
+  {
+   "id": 6,
+   "name_ar": "الأوامر التعميمية",
+   "name_en": "Circular Orders"
+  },
+  {
+   "id": 7,
+   "name_ar": "رخص الاستثمار",
+   "name_en": "Investment Licenses"
+  },
+  {
+   "id": 8,
+   "name_ar": "شفافية الأنظمة والمعلومات",
+   "name_en": "Transparency of laws and information"
+  },
+  {
+   "id": 9,
+   "name_ar": "الأنظمة الاسترشادية",
+   "name_en": "Guidance Systems"
+  },
+  {
+   "id": 10,
+   "name_ar": "السياسات الرقمية",
+   "name_en": "Digital Policies"
+  }
+ ],
+ "status": 1,
+ "messages": [],
+ "dataLength": 11
+}

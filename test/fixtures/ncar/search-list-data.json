@@ -1,0 +1,461 @@
+{
+ "data": {
+  "approveTool": [
+   {
+    "id": 1,
+    "name_ar": "أمر ملكي",
+    "name_en": "Royal Order"
+   },
+   {
+    "id": 2,
+    "name_ar": "مرسوم ملكي",
+    "name_en": "Royal Decree"
+   },
+   {
+    "id": 4,
+    "name_ar": "قرار مجلس الوزراء",
+    "name_en": "Minister Council Decision"
+   },
+   {
+    "id": 5,
+    "name_ar": "أمر سامي",
+    "name_en": "High Order"
+   },
+   {
+    "id": 13,
+    "name_ar": "توجيه سامي",
+    "name_en": "Sublime guidance"
+   },
+   {
+    "id": 6,
+    "name_ar": "قرار وزاري",
+    "name_en": "Ministerial Decision"
+   },
+   {
+    "id": 7,
+    "name_ar": "قرار مجالس وهيئات",
+    "name_en": "Commissions and Councils Decisions"
+   },
+   {
+    "id": 8,
+    "name_ar": "قرار إداري",
+    "name_en": "Administrative Decision"
+   }
+  ],
+  "documentCategory": [
+   {
+    "id": "1",
+    "name_ar": "الأنظمة ",
+    "name_en": "Laws"
+   },
+   {
+    "id": "2",
+    "name_ar": "اللوائح",
+    "name_en": "Regulations"
+   },
+   {
+    "id": "3",
+    "name_ar": "عقود الامتياز",
+    "name_en": "Privilege Contracts"
+   },
+   {
+    "id": "4",
+    "name_ar": "السياسات والخطط الاستراتيجية",
+    "name_en": "Strategic plans and Policies"
+   },
+   {
+    "id": "5",
+    "name_ar": "الأوامر والتعليمات",
+    "name_en": "Orders and Instructions"
+   },
+   {
+    "id": "6",
+    "name_ar": "التنظيمات الإدارية",
+    "name_en": "Administrative Regulations"
+   },
+   {
+    "id": "7",
+    "name_ar": "الأنظمة الاسترشادية",
+    "name_en": "Guidance Laws"
+   },
+   {
+    "id": "9",
+    "name_ar": "تعديلات على اللوائح والتنظيمات",
+    "name_en": "Amendments to Regulations"
+   },
+   {
+    "id": "10",
+    "name_ar": "تعديلات الأنظمة",
+    "name_en": "Laws Amendments"
+   },
+   {
+    "id": "11",
+    "name_ar": "الجداول والأدلة والنماذج الموحدة",
+    "name_en": "Standard tables, guides and forms"
+   },
+   {
+    "id": "12",
+    "name_ar": "التنظيمات",
+    "name_en": "Organizations"
+   },
+   {
+    "id": "13",
+    "name_ar": "البرامج والمبادرات",
+    "name_en": "Programs and initiatives"
+   }
+  ],
+  "governmentalAgency": [
+   {
+    "id": 17,
+    "name_ar": "وزارات",
+    "name_en": "Ministries",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 21,
+    "name_ar": "هيئات",
+    "name_en": "Commissions",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 23,
+    "name_ar": "مؤسسات",
+    "name_en": "Institutions  ",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 24,
+    "name_ar": "مجالس",
+    "name_en": "Councils",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 25,
+    "name_ar": "لجان",
+    "name_en": "Committees",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 26,
+    "name_ar": "مدن",
+    "name_en": "Cities",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 27,
+    "name_ar": "رئاسات",
+    "name_en": "Presidencies",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 28,
+    "name_ar": "مراكز",
+    "name_en": "Centers",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 29,
+    "name_ar": "شركات",
+    "name_en": "Companies",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 30,
+    "name_ar": "جمعيات ومؤسسات أهلية",
+    "name_en": "Associations and NGOs",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 31,
+    "name_ar": "صناديق",
+    "name_en": "Funds",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 32,
+    "name_ar": "مصالح",
+    "name_en": "Departments",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 33,
+    "name_ar": "معاهد",
+    "name_en": "Institutes",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 34,
+    "name_ar": "دواوين",
+    "name_en": "Courts",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 35,
+    "name_ar": "مستشفيات",
+    "name_en": "Hospitals",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 36,
+    "name_ar": "مكتبات",
+    "name_en": "Libraries",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 37,
+    "name_ar": "برامج",
+    "name_en": "Programs",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 38,
+    "name_ar": "أخرى",
+    "name_en": "Others",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 39,
+    "name_ar": "جميع الجهات",
+    "name_en": "All",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 395,
+    "name_ar": "مديريات",
+    "name_en": "Directorate",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 404,
+    "name_ar": "أندية",
+    "name_en": "Clubs",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 413,
+    "name_ar": "مجمعات",
+    "name_en": "Complex",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 436,
+    "name_ar": "إمارات",
+    "name_en": "Emirate",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 450,
+    "name_ar": "أمانات",
+    "name_en": "Municipalities",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 583,
+    "name_ar": "بنوك",
+    "name_en": "Banks",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 3606,
+    "name_ar": "مكاتب",
+    "name_en": "offices",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   },
+   {
+    "id": 3627,
+    "name_ar": "جامعات",
+    "name_en": "universities",
+    "parent_id": null,
+    "parent": null,
+    "hidden": "0"
+   }
+  ],
+  "alphabetical_topic": [
+   {
+    "id": 2,
+    "name_ar": "أ",
+    "name_en": "أ"
+   },
+   {
+    "id": 3,
+    "name_ar": "ب",
+    "name_en": "ب"
+   },
+   {
+    "id": 4,
+    "name_ar": "ت",
+    "name_en": "ت"
+   },
+   {
+    "id": 5,
+    "name_ar": "ث",
+    "name_en": "ث"
+   },
+   {
+    "id": 6,
+    "name_ar": "ج",
+    "name_en": "ج"
+   },
+   {
+    "id": 7,
+    "name_ar": "ح",
+    "name_en": "ح"
+   },
+   {
+    "id": 8,
+    "name_ar": "خ",
+    "name_en": "خ"
+   },
+   {
+    "id": 9,
+    "name_ar": "د",
+    "name_en": "د"
+   },
+   {
+    "id": 10,
+    "name_ar": "ذ",
+    "name_en": "ذ"
+   },
+   {
+    "id": 11,
+    "name_ar": "ر",
+    "name_en": "ر"
+   },
+   {
+    "id": 12,
+    "name_ar": "ز",
+    "name_en": "ز"
+   },
+   {
+    "id": 13,
+    "name_ar": "س",
+    "name_en": "س"
+   },
+   {
+    "id": 14,
+    "name_ar": "ش",
+    "name_en": "ش"
+   },
+   {
+    "id": 15,
+    "name_ar": "ص",
+    "name_en": "ص"
+   },
+   {
+    "id": 16,
+    "name_ar": "ض",
+    "name_en": "ض"
+   },
+   {
+    "id": 17,
+    "name_ar": "ط",
+    "name_en": "ط"
+   },
+   {
+    "id": 18,
+    "name_ar": "ظ",
+    "name_en": "ظ"
+   },
+   {
+    "id": 19,
+    "name_ar": "ع",
+    "name_en": "ع"
+   },
+   {
+    "id": 20,
+    "name_ar": "غ",
+    "name_en": "غ"
+   },
+   {
+    "id": 21,
+    "name_ar": "ف",
+    "name_en": "ف"
+   },
+   {
+    "id": 22,
+    "name_ar": "ق",
+    "name_en": "ق"
+   },
+   {
+    "id": 23,
+    "name_ar": "ك",
+    "name_en": "ك"
+   },
+   {
+    "id": 24,
+    "name_ar": "م",
+    "name_en": "م"
+   },
+   {
+    "id": 25,
+    "name_ar": "ن",
+    "name_en": "ن"
+   },
+   {
+    "id": 26,
+    "name_ar": "و",
+    "name_en": "و"
+   },
+   {
+    "id": 27,
+    "name_ar": "ي",
+    "name_en": "ي"
+   }
+  ]
+ },
+ "status": 1,
+ "messages": [],
+ "dataLength": ""
+}

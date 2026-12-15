@@ -1,0 +1,787 @@
+{
+  "info": {
+    "name": "QanunKit — Saudi Legal Search API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Requests for every QanunKit endpoint. Run **Search → Search by text** first: it stores `documentId` for the Documents requests. Content requests return 403 unless the server runs with CONTENT_EXTRACTION_ENABLED=true; PDFs return 202 and store `jobId` for **Jobs → Get job status**.\n\nEvery response with legal data links to the authoritative NCAR source. Full reference: `{{baseUrl}}/docs` (Swagger UI)."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "documentId",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & docs",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "API, PostgreSQL and Redis status. 503 when a dependency is down."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 503]', () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));",
+                  "pm.test('db and redis reported', () => pm.expect(pm.response.json()).to.include.keys('db', 'redis'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "OpenAPI document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/openapi.json",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "openapi.json"
+              ]
+            },
+            "description": "OpenAPI 3.1 spec (Swagger UI at /docs)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search by text (stores documentId)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/search?q=نظام العمل&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "نظام العمل"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "All words, any order; Arabic hamza/yaa/taa-insensitive. Without `sort`, catalog results are ranked by relevance."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "if (pm.response.code === 200 && body.data && body.data.length) {",
+                  "  pm.collectionVariables.set('documentId', body.data[0].id);",
+                  "  console.log('documentId =', body.data[0].id, body.data[0].title);",
+                  "}",
+                  "pm.test('reports which search backend answered', () => { if (pm.response.code === 200) pm.expect(body.backend.type).to.be.oneOf(['source', 'catalog']); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search by document number",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/search?number=م/51&numberMatch=exact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "number",
+                  "value": "م/51"
+                },
+                {
+                  "key": "numberMatch",
+                  "value": "exact"
+                }
+              ]
+            },
+            "description": "`numberMatch=partial` for contains. Arabic-Indic and Western digits both match."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Royal decrees, valid, approved in 2022",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/search?approvalToolId=2&validity=valid&approvedFrom=2022-01-01&approvedTo=2022-12-31&sort=approveDate&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "approvalToolId",
+                  "value": "2"
+                },
+                {
+                  "key": "validity",
+                  "value": "valid"
+                },
+                {
+                  "key": "approvedFrom",
+                  "value": "2022-01-01"
+                },
+                {
+                  "key": "approvedTo",
+                  "value": "2022-12-31"
+                },
+                {
+                  "key": "sort",
+                  "value": "approveDate"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": "Dates are Gregorian YYYY-MM-DD. Ids for approvalToolId come from /filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Browse newest (no criteria)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/search?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter by category (needs NCAR search)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/search?q=نظام&categoryId=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "نظام"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Category, issuer, gazette, printed and translated filters need NCAR's own search. While it is unavailable the catalog answers 422 UNSUPPORTED_FILTER instead of ignoring them."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 422]', () => pm.expect(pm.response.code).to.be.oneOf([200, 422]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "if (pm.response.code === 422) pm.test('explains the unsupported filter', () => pm.expect(body.error.code).to.eql('UNSUPPORTED_FILTER'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid filter (400 example)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/search?limit=500&colour=red",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "500"
+                },
+                {
+                  "key": "colour",
+                  "value": "red"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [400]', () => pm.expect(pm.response.code).to.be.oneOf([400]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "pm.test('INVALID_SEARCH_FILTERS', () => pm.expect(body.error.code).to.eql('INVALID_SEARCH_FILTERS'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Filters",
+      "item": [
+        {
+          "name": "Filter options",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/filters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "filters"
+              ]
+            },
+            "description": "Approval tools, categories, alphabetical topics, issuing orgs, general/particular categories, as published by NCAR (cached 24h)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 502, 503]', () => pm.expect(pm.response.code).to.be.oneOf([200, 502, 503]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "Get document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/documents/{{documentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "documents",
+                "{{documentId}}"
+              ]
+            },
+            "description": "Metadata, official file links, related documents. `detailsAvailable: false` when NCAR is unreachable and stored metadata is returned."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get content (default source)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/documents/{{documentId}}/content",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "documents",
+                "{{documentId}}",
+                "content"
+              ]
+            },
+            "description": "200 with text/pages/articles, 202 with a job for PDFs, 403 when content extraction is disabled, 404 when no readable file."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 202, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([200, 202, 403, 404]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "if (pm.response.code === 202) {",
+                  "  pm.collectionVariables.set('jobId', body.data.jobId);",
+                  "  console.log('jobId =', body.data.jobId, '(poll Jobs → Get job status)');",
+                  "}",
+                  "if (pm.response.code === 403) console.log('Content extraction is disabled on this server (CONTENT_EXTRACTION_ENABLED=false).');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get content from the original scan (OCR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/documents/{{documentId}}/content?source=original",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "documents",
+                "{{documentId}}",
+                "content"
+              ],
+              "query": [
+                {
+                  "key": "source",
+                  "value": "original"
+                }
+              ]
+            },
+            "description": "source = html | word | printed | original | translated."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 202, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([200, 202, 403, 404]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "if (pm.response.code === 202) {",
+                  "  pm.collectionVariables.set('jobId', body.data.jobId);",
+                  "  console.log('jobId =', body.data.jobId, '(poll Jobs → Get job status)');",
+                  "}",
+                  "if (pm.response.code === 403) console.log('Content extraction is disabled on this server (CONTENT_EXTRACTION_ENABLED=false).');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get content without structure",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/documents/{{documentId}}/content?structure=false",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "documents",
+                "{{documentId}}",
+                "content"
+              ],
+              "query": [
+                {
+                  "key": "structure",
+                  "value": "false"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 202, 403, 404]', () => pm.expect(pm.response.code).to.be.oneOf([200, 202, 403, 404]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "if (pm.response.code === 202) {",
+                  "  pm.collectionVariables.set('jobId', body.data.jobId);",
+                  "  console.log('jobId =', body.data.jobId, '(poll Jobs → Get job status)');",
+                  "}",
+                  "if (pm.response.code === 403) console.log('Content extraction is disabled on this server (CONTENT_EXTRACTION_ENABLED=false).');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get page 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/documents/{{documentId}}/pages/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "documents",
+                "{{documentId}}",
+                "pages",
+                "1"
+              ]
+            },
+            "description": "PDF sources only (422 PAGES_NOT_SUPPORTED for HTML/Word)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 202, 403, 404, 422]', () => pm.expect(pm.response.code).to.be.oneOf([200, 202, 403, 404, 422]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "if (pm.response.code === 202) {",
+                  "  pm.collectionVariables.set('jobId', body.data.jobId);",
+                  "  console.log('jobId =', body.data.jobId, '(poll Jobs → Get job status)');",
+                  "}",
+                  "if (pm.response.code === 403) console.log('Content extraction is disabled on this server (CONTENT_EXTRACTION_ENABLED=false).');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown document (404 example)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/documents/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "documents",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [404]', () => pm.expect(pm.response.code).to.be.oneOf([404]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));",
+                  "pm.test('DOCUMENT_NOT_FOUND', () => pm.expect(body.error.code).to.eql('DOCUMENT_NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Get job status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/legal/jobs/{{jobId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "legal",
+                "jobs",
+                "{{jobId}}"
+              ]
+            },
+            "description": "Poll after a 202 from a content request. When `state` is `completed`, call `resultUrl`."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('jobId')) {",
+                  "  console.log('No jobId yet: run a content request that returns 202 (needs CONTENT_EXTRACTION_ENABLED=true and a PDF source).');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is one of [200, 400, 404]', () => pm.expect(pm.response.code).to.be.oneOf([200, 400, 404]));",
+                  "const body = pm.response.json();",
+                  "pm.test('has the response envelope', () => pm.expect(body).to.have.property('success'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

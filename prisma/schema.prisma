@@ -1,0 +1,71 @@
+// Metadata and source references only. Extracted document text is never stored here (see docs/PLAN.md §7).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum DocumentStatus {
+  valid
+  not_valid
+  unknown
+}
+
+model LegalSource {
+  id         String          @id @default(uuid()) @db.Uuid
+  code       String          @unique
+  name       String
+  baseUrl    String          @map("base_url")
+  sourceType String          @map("source_type")
+  isActive   Boolean         @default(true) @map("is_active")
+  /// Last complete metadata catalog sync from the source's public list (search fallback).
+  catalogSyncedAt DateTime?  @map("catalog_synced_at")
+  catalogTotal    Int?       @map("catalog_total")
+  createdAt  DateTime        @default(now()) @map("created_at")
+  updatedAt  DateTime        @updatedAt @map("updated_at")
+  documents  LegalDocument[]
+
+  @@map("legal_sources")
+}
+
+model LegalDocument {
+  id               String         @id @default(uuid()) @db.Uuid
+  sourceId         String         @map("source_id") @db.Uuid
+  /// sha256(source|number|hijriDate|title): NCAR ids are randomized encryptions and cannot be used as identity.
+  fingerprint      String         @unique
+  /// Latest opaque handle issued by the source (used to fetch details).
+  externalRef      String         @map("external_ref")
+  title            String
+  titleEn          String?        @map("title_en")
+  documentNumber   String?        @map("document_number")
+  /// matchKey(title, English title, number): normalized text for catalog search. Metadata only.
+  searchKey        String?        @map("search_key")
+  /// matchKey(number) for exact number matching (Arabic-Indic / Western digits).
+  numberKey        String?        @map("number_key")
+  documentCategory String[]       @map("document_category")
+  approvalTools    Json           @map("approval_tools")
+  issuingAuthority String?        @map("issuing_authority")
+  status           DocumentStatus @default(unknown)
+  statusLabel      String?        @map("status_label")
+  hijriDate        String?        @map("hijri_date")
+  publicationDate  DateTime?      @map("publication_date") @db.Date
+  gazetteIssue     String?        @map("gazette_issue")
+  documentUrl      String         @map("document_url")
+  fileType         String?        @map("file_type")
+  files            Json?
+  lastVerifiedAt   DateTime       @map("last_verified_at")
+  detailsFetchedAt DateTime?      @map("details_fetched_at")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  source           LegalSource    @relation(fields: [sourceId], references: [id])
+
+  @@index([sourceId, documentNumber])
+  @@index([numberKey])
+  @@index([publicationDate])
+  @@map("legal_documents")
+}

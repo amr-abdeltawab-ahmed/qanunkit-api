@@ -1,0 +1,277 @@
+{
+ "data": [
+  {
+   "id": "eyJpdiI6InhBNlJIRWJicjgwcldTSnRZbUdNdGc9PSIsInZhbHVlIjoiYk1FTkJIWkcxTVJGNHJjeFROS0VYZz09IiwibWFjIjoiZTJjM2ZiZjc2OWJhNmI3YjhjN2EwODQxZmM5YTA4NWQzMGIyOWZkNjNlNTM5NzllYjc0ODA3NWIwMTkwMDBiNyIsInRhZyI6IiJ9",
+   "title_ar": "اعتماد عدم إطلاق لقب (معالي) على كل من ارتكب أياً من جرائم الخيانة أو الفساد وما يخل بنزاهة الوظيفة العامة من شاغلي مرتبة وزير والمرتبة الممتازة",
+   "title_en": "اعتماد عدم إطلاق لقب (معالي) على كل من ارتكب أياً من جرائم الخيانة أو الفساد وما يخل بنزاهة الوظيفة العامة من شاغلي مرتبة وزير والمرتبة الممتازة",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 1,
+     "name_ar": "أمر ملكي",
+     "name_en": "Royal Order",
+     "TypeOrder": "1",
+     "approve_date": "١٤٤٥/١٠/١٨"
+    }
+   ],
+   "number": "75288",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/١٠/١٨",
+   "marker": {
+    "class": "valid-modern",
+    "title_ar": "الوثيقة سارية وحديثة",
+    "title_en": "The document is current and up-to-date."
+   },
+   "PublishingStatus": 1,
+   "is_latest": 1,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6InVlNGV6NlNCemJTdHZkVGZEeGRRb0E9PSIsInZhbHVlIjoiTGtHWFNMZVNDdVQxM0kwaUJWODhHQT09IiwibWFjIjoiZDhiZTAzMzdmYzY2ZDU2MjA0Yjg1OWE2NWQ0MDgzNDEyNjZkZTE1NGE4MWVlZDRmNDI5MDZkZDVlODA2ZTI0YyIsInRhZyI6IiJ9",
+   "title_ar": "التأكيد على الوزارات والأجهزة الحكومية المعنية بإشعار المراسم الملكية عن أي من الحالات التي تسحب فيها الأوسمة من حاملها",
+   "title_en": "التأكيد على الوزارات والأجهزة الحكومية المعنية بإشعار المراسم الملكية عن أي من الحالات التي تسحب فيها الأوسمة من حاملها",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 13,
+     "name_ar": "توجيه سامي",
+     "name_en": "Sublime guidance",
+     "TypeOrder": "5",
+     "approve_date": "١٤٤٥/١٠/١٨"
+    }
+   ],
+   "number": "75290",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/١٠/١٨",
+   "marker": {
+    "class": "valid-modern",
+    "title_ar": "الوثيقة سارية وحديثة",
+    "title_en": "The document is current and up-to-date."
+   },
+   "PublishingStatus": 1,
+   "is_latest": 1,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6InJQU3d1Rk84NEEzbUM0clZNUy9rZFE9PSIsInZhbHVlIjoiZ2QwejdaeWtaM0RXQTZ2SGxSMTN2dz09IiwibWFjIjoiZDFiYjg2NTMwZmU2NmZhNWRiMDAxYTFmMjgxZGYzMWE2YTNjN2VjZjhmOWIxYWFlMzE1YjMwZmFhZDZjNWU4ZCIsInRhZyI6IiJ9",
+   "title_ar": "إضافة فقرة بالرقم (5) إلى المادة (21) من اللائحة التنفيذية لنظام الإجراءات الجزائية لعام 1436هـ",
+   "title_en": "إضافة فقرة بالرقم (5) إلى المادة (21) من اللائحة التنفيذية لنظام الإجراءات الجزائية لعام 1436هـ",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 4,
+     "name_ar": "قرار مجلس الوزراء",
+     "name_en": "Minister Council Decision",
+     "TypeOrder": "3",
+     "approve_date": "١٤٤٥/١٠/١٤"
+    }
+   ],
+   "number": "860",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/١٠/١٤",
+   "marker": {
+    "class": "valid-modern",
+    "title_ar": "الوثيقة سارية وحديثة",
+    "title_en": "The document is current and up-to-date."
+   },
+   "PublishingStatus": 1,
+   "is_latest": 1,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6InN3NS91c0ZKRk1yU2FtVWhGWnFiVmc9PSIsInZhbHVlIjoiTXBEek53bmJORzd5TDg0T0JhRlYzUT09IiwibWFjIjoiOWRmMjc2M2MyNTc3MjhiNDkzMjdlNDIzNGJkMTBjMDY0MmVhMjhhZDE3NTk1NDJhYWQ5NDVmYTZlNzdlYjFhMyIsInRhZyI6IiJ9",
+   "title_ar": "تعديل المادتين (5، 7) وإضافة فقرة برقم (9) إلى جدول رسوم رخص سير ونقل ملكية المركبات بأنواعها وتعديل الفقرة (15) من جدول المخالفات رقم (2) من نظام المرور لعام 1428هـ",
+   "title_en": "تعديل المادتين (5، 7) وإضافة فقرة برقم (9) إلى جدول رسوم رخص سير ونقل ملكية المركبات بأنواعها وتعديل الفقرة (15) من جدول المخالفات رقم (2) من نظام المرور لعام 1428هـ",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 2,
+     "name_ar": "مرسوم ملكي",
+     "name_en": "Royal Decree",
+     "TypeOrder": "2",
+     "approve_date": "١٤٤٥/٠٩/٢٨"
+    }
+   ],
+   "number": "م/207",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/٠٩/٢٨",
+   "marker": {
+    "class": "valid-modern",
+    "title_ar": "الوثيقة سارية وحديثة",
+    "title_en": "The document is current and up-to-date."
+   },
+   "PublishingStatus": 1,
+   "is_latest": 1,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6Ik12cGV0WTdJeXRNeitFTzhoSVdTTnc9PSIsInZhbHVlIjoiblpTdmtEZytXNmhLc1JHc1Q2UXFsZz09IiwibWFjIjoiZDhkNTFkOWRkMjkxYzRkN2U0ODZjNzU5ZjhmYTE5NjBjYjVjOWMyMjliZDdmMTA1YzhiZWNiN2FkOGU4YTdhYSIsInRhZyI6IiJ9",
+   "title_ar": "إضافة فقرة (ك) إلى المادة (2) وتعديل المادتين (16، 67) من نظام الأحوال المدنية لعام 1407هـ",
+   "title_en": "إضافة فقرة (ك) إلى المادة (2) وتعديل المادتين (16، 67) من نظام الأحوال المدنية لعام 1407هـ",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 2,
+     "name_ar": "مرسوم ملكي",
+     "name_en": "Royal Decree",
+     "TypeOrder": "2",
+     "approve_date": "١٤٤٥/٠٩/٢٢"
+    }
+   ],
+   "number": "م/198",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/٠٩/٢٢",
+   "marker": {
+    "class": "valid",
+    "title_ar": "الوثيقة سارية",
+    "title_en": "The document is valid"
+   },
+   "PublishingStatus": 1,
+   "is_latest": 0,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6IjdhZWVQVWR0V0R4K1pzTmwxVVp6Wmc9PSIsInZhbHVlIjoiUjZQY0Z2Vk5nYkdCeFdWYkxST0tpdz09IiwibWFjIjoiN2M3MTA1NmMxZTlkYzE4YzBjNWIyMDg2N2ZhZDg1ODk2MWI0NWUzNDYyODZhZmU3Y2ZlYWM3YmY0MGU1ZTZlMiIsInRhZyI6IiJ9",
+   "title_ar": "عدم إكساب الشركات الواردة في نظام المعاملات المدنية الشخصية الاعتبارية",
+   "title_en": "عدم إكساب الشركات الواردة في نظام المعاملات المدنية الشخصية الاعتبارية",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 13,
+     "name_ar": "توجيه سامي",
+     "name_en": "Sublime guidance",
+     "TypeOrder": "5",
+     "approve_date": "١٤٤٥/٠٩/٢٢"
+    }
+   ],
+   "number": "68845",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/٠٩/٢٢",
+   "marker": {
+    "class": "valid",
+    "title_ar": "الوثيقة سارية",
+    "title_en": "The document is valid"
+   },
+   "PublishingStatus": 1,
+   "is_latest": 0,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6IkpmYkJ6YjZ6NGxRTHRMeXpMcGJSRHc9PSIsInZhbHVlIjoiaWhQbk5DempWYnBsMlZUSUNLZXljUT09IiwibWFjIjoiNzRhMWVkMWE0YzE0ZWQyZWFkOWRmNDU2MGQzZjRmMmU5NWI0NDYyMTYwODBiZTc3OWViZWE0MzVkY2QyOGU4MyIsInRhZyI6IiJ9",
+   "title_ar": "تعديل المواد (4، 5، 20، 47، 74، 96، 111، 154) من اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية لعام 1441هـ",
+   "title_en": "تعديل المواد (4، 5، 20، 47، 74، 96، 111، 154) من اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية لعام 1441هـ",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 6,
+     "name_ar": "قرار وزاري",
+     "name_en": "Ministerial Decision",
+     "TypeOrder": "6",
+     "approve_date": "١٤٤٥/٠٩/٢١"
+    }
+   ],
+   "number": "1090",
+   "is_valid": "غير سارية",
+   "approve_date": "١٤٤٥/٠٩/٢١",
+   "marker": {
+    "class": "no-valid",
+    "title_ar": "الوثيقة غير سارية",
+    "title_en": "The document is not valid"
+   },
+   "PublishingStatus": 1,
+   "is_latest": 0,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6InBJVkRCalJRWE50NmNrUDVDb3hhOGc9PSIsInZhbHVlIjoiWWxGVnJ4OTduckhGR0JmWHUxNFZwdz09IiwibWFjIjoiNTg4MThjZDgxNjgxZDFmM2UyMTlkNjMwZDUxOWViMmUzMWNmM2JmMjhkM2NlOGVhNjAzZTEyMzE3ZjJhYzFiZiIsInRhZyI6IiJ9",
+   "title_ar": "قواعد التعامل مع طلبات الجهات العامة لتأسيس الشركات أو الاشتراك في تأسيسها أو لتأسيس أي كيان يكون من أغراضه الاستثمار أو يكون هادفاً إلى الربح لعام 1445هـ",
+   "title_en": "قواعد التعامل مع طلبات الجهات العامة لتأسيس الشركات أو الاشتراك في تأسيسها أو لتأسيس أي كيان يكون من أغراضه الاستثمار أو يكون هادفاً إلى الربح لعام 1445هـ",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 4,
+     "name_ar": "قرار مجلس الوزراء",
+     "name_en": "Minister Council Decision",
+     "TypeOrder": "3",
+     "approve_date": "١٤٤٥/٠٩/١٦"
+    }
+   ],
+   "number": "804",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/٠٩/١٦",
+   "marker": {
+    "class": "valid",
+    "title_ar": "الوثيقة سارية",
+    "title_en": "The document is valid"
+   },
+   "PublishingStatus": 1,
+   "is_latest": 0,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6IkUvWUlLM1pzUExMMktsMFVoMVExbEE9PSIsInZhbHVlIjoiNlkzRWFSdEZkL1o3NkpNT0VhREFWdz09IiwibWFjIjoiNDJkZDVlYjAyYWY2M2EzNGYzYWNmOWVjM2Y5NzM5NzE5NmYyZWViYWM4YjQ5MDA2ODc0YjNkYTJkYjVmOWIyZCIsInRhZyI6IiJ9",
+   "title_ar": "تحديد اليوم (السابع والعشرون) من شهر مارس من كل عام يوماً رسمياً لمبادرة السعودية الخضراء",
+   "title_en": "تحديد اليوم (السابع والعشرون) من شهر مارس من كل عام يوماً رسمياً لمبادرة السعودية الخضراء",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 4,
+     "name_ar": "قرار مجلس الوزراء",
+     "name_en": "Minister Council Decision",
+     "TypeOrder": "3",
+     "approve_date": "١٤٤٥/٠٩/٠٩"
+    }
+   ],
+   "number": "783",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/٠٩/٠٩",
+   "marker": {
+    "class": "valid",
+    "title_ar": "الوثيقة سارية",
+    "title_en": "The document is valid"
+   },
+   "PublishingStatus": 1,
+   "is_latest": 0,
+   "checked": false,
+   "IsGovernmental": 0
+  },
+  {
+   "id": "eyJpdiI6IlBSOTEyRlE2SWdrYjFGZlNKZDdLVlE9PSIsInZhbHVlIjoiVW02LzhFQjVHbHRjam0rSU9zRXJQZz09IiwibWFjIjoiN2ZlNjE4NjFlMzgxN2U0MTg4NDY4ZDBhZjllZTI3NGYwOTM1MTI4ZDg4ZWY0MmI1MTE5MGY5ZDg4YTE3MmVjNiIsInRhZyI6IiJ9",
+   "title_ar": "إضافة فقرة فرعية برقم (16) إلى الفقرة (أ) من المادة (4) من تنظيم مجلس التنمية السياحي لعام 1442هـ",
+   "title_en": "إضافة فقرة فرعية برقم (16) إلى الفقرة (أ) من المادة (4) من تنظيم مجلس التنمية السياحي لعام 1442هـ",
+   "status": "2",
+   "Approves": [
+    {
+     "id": 4,
+     "name_ar": "قرار مجلس الوزراء",
+     "name_en": "Minister Council Decision",
+     "TypeOrder": "3",
+     "approve_date": "١٤٤٥/٠٩/٠٩"
+    }
+   ],
+   "number": "776",
+   "is_valid": "سارية",
+   "approve_date": "١٤٤٥/٠٩/٠٩",
+   "marker": {
+    "class": "valid",
+    "title_ar": "الوثيقة سارية",
+    "title_en": "The document is valid"
+   },
+   "PublishingStatus": 1,
+   "is_latest": 0,
+   "checked": false,
+   "IsGovernmental": 0
+  }
+ ],
+ "status": 1,
+ "messages": 0,
+ "dataLength": 6084
+}

@@ -1,0 +1,18 @@
+{
+  "note": "Real NCAR documents used as representative samples. The files are NOT committed (NCAR terms forbid reproducing documents on another site); scripts/fetch-real-samples.mjs downloads them into test/fixtures/real/ and verifies the checksum. Expectations record observed behaviour, including known OCR weaknesses.",
+  "samples": [
+    {
+      "file": "ncar-cabinet-decision-scanned.pdf",
+      "url": "https://web.archive.org/web/20250729141934id_/https://ncar.gov.sa/api/index.php/resource/eyJpdiI6ImlnaEprc3BTUzAvcmh1SjJKdmhydEE9PSIsInZhbHVlIjoiSjNyRE1VWFpBeHFsMmhzL3lRdElXdz09IiwibWFjIjoiM2JiNjBiNzY4NWI3YTZhY2U3ZmVhMjk0MGIxMzk5NGY2ZTZhZjRlNmFlY2MyNTQwZmFjYzlhYzQ4ZWU3MmU1OCIsInRhZyI6IiJ9/Documents/OriginalAttachPath",
+      "sha256": "d4dfd91bc5c8ef24803256b46731ceb796934a0d11f5e0283c494f6c5c2033d4",
+      "description": "NCAR original attachment (Internet Archive capture 2025-07-29): Council of Ministers decision, 1 scanned page, no text layer",
+      "expect": {
+        "format": "pdf",
+        "method": "ocr",
+        "pageCount": 1,
+        "contains": ["إن مجلس الوزراء", "بعد الاطلاع على"],
+        "structureDetected": false
+      }
+    }
+  ]
+}

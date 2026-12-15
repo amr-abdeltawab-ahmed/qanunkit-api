@@ -1,0 +1,57 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "name_ar": "الأنظمة الأساسية",
+   "name_en": "Basic Laws"
+  },
+  {
+   "id": 2,
+   "name_ar": "أنظمة الإدارة المحلية",
+   "name_en": "Local Management"
+  },
+  {
+   "id": 3,
+   "name_ar": "أنظمة القضاء",
+   "name_en": "Judicial"
+  },
+  {
+   "id": 4,
+   "name_ar": "أنظمة الجرائم والعقوبات",
+   "name_en": "Crimes and Penalties"
+  },
+  {
+   "id": 5,
+   "name_ar": "أنظمة الشؤون الخارجية والدبلوماسية",
+   "name_en": "Foreign and Doplimatic Affairs"
+  },
+  {
+   "id": 6,
+   "name_ar": "أنظمة الصحة",
+   "name_en": "Health"
+  },
+  {
+   "id": 7,
+   "name_ar": "أنظمة رعاية الإنسان والمجتمع",
+   "name_en": "Human and Community Care"
+  },
+  {
+   "id": 8,
+   "name_ar": "أنظمة التعليم",
+   "name_en": "Education"
+  },
+  {
+   "id": 9,
+   "name_ar": "أنظمة التعليم الفني والتدريب المهني",
+   "name_en": "Technical Education and Vocational Training"
+  },
+  {
+   "id": 10,
+   "name_ar": "أنظمة العلوم والتقنية",
+   "name_en": "science and technology laws"
+  }
+ ],
+ "status": 1,
+ "messages": [],
+ "dataLength": 46
+}

@@ -1,0 +1,104 @@
+name: qanunkit
+
+# Rotate container logs (JSON lines on stdout) so a long-running host never fills its disk.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql://${POSTGRES_USER:-qanunkit}:${POSTGRES_PASSWORD:-qanunkit}@postgres:5432/${POSTGRES_DB:-qanunkit}?schema=public
+  REDIS_URL: redis://redis:6379
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-qanunkit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qanunkit}
+      POSTGRES_DB: ${POSTGRES_DB:-qanunkit}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    mem_limit: 512m   # metadata only: a small table
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: *logging
+    # No `ports:` — only reachable on the internal compose network.
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
+    mem_limit: 768m   # above Redis' own maxmemory (512mb) for overhead
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging: *logging
+
+  migrate:
+    build: { context: ., target: build }
+    command: ["npx", "prisma", "migrate", "deploy"]
+    environment: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., target: api }
+    env_file:
+      - path: .env
+        required: false
+    environment: *app-env
+    init: true
+    logging: *logging
+    ports:
+      - "${API_PORT:-3000}:3000"
+    mem_limit: 512m
+    cpus: 1
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker:
+    build: { context: ., target: worker }
+    env_file:
+      - path: .env
+        required: false
+    environment: *app-env
+    # tini as PID 1: reaps ocrmypdf/tesseract/ghostscript children left behind by a timed-out job.
+    init: true
+    logging: *logging
+    # OCR is the heaviest workload; bounded so it cannot starve the API or the database.
+    mem_limit: 2g
+    cpus: 2
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  # docker compose --profile test run --rm test
+  test:
+    profiles: ["test"]
+    build: { context: ., target: test }
+    # Separate database and Redis DB index: test runs never touch the dev stack's data.
+    command: ["sh", "-c", "npx prisma migrate deploy && npx vitest run"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-qanunkit}:${POSTGRES_PASSWORD:-qanunkit}@postgres:5432/qanunkit_test?schema=public
+      REDIS_URL: redis://redis:6379/1
+      NODE_ENV: test
+      # Opt-in suites (see README "Test categories"): LIVE_NCAR=1, LIVE_NCAR_CONTENT=1
+      LIVE_NCAR: ${LIVE_NCAR:-}
+      LIVE_NCAR_CONTENT: ${LIVE_NCAR_CONTENT:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:

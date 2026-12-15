@@ -1,0 +1,137 @@
+{
+ "data": [
+  {
+   "id": 1,
+   "name_ar": "وزارة الخارجية",
+   "name_en": "Ministry of Foreign Affairs",
+   "GovernmentalAgency": {
+    "id": 40,
+    "name_ar": "وزارة الخارجية",
+    "name_en": "Ministry of Foreign Affairs",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 2,
+   "name_ar": "وزارة الداخلية",
+   "name_en": "Ministry of Interior",
+   "GovernmentalAgency": {
+    "id": 41,
+    "name_ar": "وزارة الداخلية",
+    "name_en": "Ministry of Interior",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 6,
+   "name_ar": "وزارة الدفاع",
+   "name_en": "Ministry of Defense",
+   "GovernmentalAgency": {
+    "id": 42,
+    "name_ar": "وزارة الدفاع",
+    "name_en": "Ministry of Defense",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 7,
+   "name_ar": "وزارة الثقافة والإعلام",
+   "name_en": "Ministry of Culture and Media",
+   "GovernmentalAgency": {
+    "id": 43,
+    "name_ar": "وزارة الإعلام",
+    "name_en": "Ministry of Media",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 8,
+   "name_ar": "وزارة العمل والتنمية الاجتماعية",
+   "name_en": "Ministry of Labor and Social Development",
+   "GovernmentalAgency": {
+    "id": 50,
+    "name_ar": "وزارة الموارد البشرية والتنمية الاجتماعية",
+    "name_en": "Ministry of Human Resources and Social Development",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 9,
+   "name_ar": "وزارة الحج والعمرة",
+   "name_en": "Ministry of Hajj and Umrah",
+   "GovernmentalAgency": {
+    "id": 45,
+    "name_ar": "وزارة الحج والعمرة",
+    "name_en": "Ministry of Hajj and Umrah",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 10,
+   "name_ar": "وزارة الصحة  ",
+   "name_en": "Ministry of Health ",
+   "GovernmentalAgency": {
+    "id": 46,
+    "name_ar": "وزارة الصحة  ",
+    "name_en": "Ministry of Health ",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 11,
+   "name_ar": "وزارة الشؤون البلدية والقروية",
+   "name_en": "Ministry of Municipal and Rural Affairs ",
+   "GovernmentalAgency": {
+    "id": 47,
+    "name_ar": "وزارة البلديات والإسكان",
+    "name_en": "Ministry of Municipalities and Housing",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 12,
+   "name_ar": "وزارة التجارة والاستثمار",
+   "name_en": "Ministry of Commerce and Investment",
+   "GovernmentalAgency": {
+    "id": 48,
+    "name_ar": "وزارة التجارة",
+    "name_en": "Ministry of Commerce",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  },
+  {
+   "id": 13,
+   "name_ar": "وزارة التعليم",
+   "name_en": "Ministry of Education",
+   "GovernmentalAgency": {
+    "id": 49,
+    "name_ar": "وزارة التعليم",
+    "name_en": "Ministry of Education",
+    "parent_id": "17",
+    "parent": "وزارات",
+    "hidden": "0"
+   }
+  }
+ ],
+ "status": 1,
+ "messages": [],
+ "dataLength": 376
+}
