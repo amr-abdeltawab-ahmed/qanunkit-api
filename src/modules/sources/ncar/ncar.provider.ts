@@ -21,8 +21,8 @@ import {
 } from "./ncar.schemas.js";
 
 /**
- * NCAR provider. Uses only the anonymous JSON endpoints that ncar.gov.sa's own public pages call
- * (see docs/PLAN.md §8). No authentication, CAPTCHA or admin routes are touched.
+ * NCAR provider. Uses only the anonymous JSON endpoints that ncar.gov.sa's own public pages call.
+ * No authentication, CAPTCHA or admin routes are touched.
  */
 
 export const NCAR_SOURCE = {

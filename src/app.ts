@@ -13,6 +13,7 @@ import { openApiDocument } from "./openapi.js";
 export function createApp(): express.Express {
   const app = express();
   app.disable("x-powered-by");
+  // A hop count, not "true": trusting every hop would let clients choose their own IP and escape the rate limit.
   app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(helmet());
@@ -36,8 +37,7 @@ export function createApp(): express.Express {
   app.get("/openapi.json", (_req, res) => {
     res.json(openApiDocument);
   });
-  // Swagger UI needs inline scripts/styles, so relax CSP for /docs only.
-  app.use("/docs", helmet({ contentSecurityPolicy: false }), swaggerUi.serve, swaggerUi.setup(openApiDocument));
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
   app.use(
     "/api/v1/legal",

@@ -10,6 +10,9 @@ const bool = z
   .enum(["true", "false", "1", "0"])
   .transform((v) => v === "true" || v === "1");
 
+/** Number of reverse proxies in front of the API. "true" and "false" are accepted as 1 and 0. */
+const proxyHops = z.preprocess((v) => (v === "true" ? 1 : v === "false" ? 0 : v), z.coerce.number().int().min(0).max(10));
+
 const csv = z
   .string()
   .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean));
@@ -22,7 +25,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url().default("redis://localhost:6379"),
   CORS_ORIGINS: csv.default([]),
-  TRUST_PROXY: bool.default(false),
+  TRUST_PROXY: proxyHops.default(0),
   RATE_LIMIT_MAX: int(60),
   RATE_LIMIT_WINDOW_SECONDS: int(60, 1),
 
@@ -34,7 +37,7 @@ const envSchema = z.object({
   /** Test-only escape hatch so the fixture server on 127.0.0.1 can be used. Never enable in production. */
   ALLOW_INSECURE_SOURCES: bool.default(false),
 
-  /** Off by default: serving extracted NCAR text to third parties needs NCAR authorization (PLAN §8.3, blocker B1). */
+  /** Off by default: serving extracted NCAR text to third parties needs NCAR's written authorization. */
   CONTENT_EXTRACTION_ENABLED: bool.default(false),
   /**
    * Where /search runs. auto: NCAR's search, falling back to the local metadata catalog when NCAR's

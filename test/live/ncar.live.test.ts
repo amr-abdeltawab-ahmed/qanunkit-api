@@ -9,7 +9,7 @@ import type { SourceDocumentDetails } from "../../src/modules/legal/legal.types.
  * LIVE-SOURCE tests: call the real ncar.gov.sa. Never run by default.
  *   LIVE_NCAR=1          search, filters, details (metadata + links only)
  *   LIVE_NCAR_CONTENT=1  additionally download and extract one real document. This exercises the
- *                        content pipeline that is disabled by default pending NCAR authorization (B1):
+ *                        content pipeline that is disabled by default pending NCAR authorization:
  *                        a pass proves the pipeline works, not that serving content is permitted.
  * Run: LIVE_NCAR=1 docker compose --profile test run --rm test npx vitest run test/live
  * Requests are throttled to 1/s and kept to a handful.
