@@ -35,7 +35,10 @@ RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force \
 FROM base AS ocr
 RUN apk add --no-cache \
       ocrmypdf ghostscript tesseract-ocr \
-      tesseract-ocr-data-ara tesseract-ocr-data-eng tesseract-ocr-data-osd
+      tesseract-ocr-data-eng tesseract-ocr-data-osd
+# Tesseract's most accurate Arabic model; Alpine packages a smaller one that misses more words.
+ADD --chmod=644 --checksum=sha256:ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896 \
+  https://github.com/tesseract-ocr/tessdata_best/raw/4.1.0/ara.traineddata /usr/share/tessdata/
 
 # ---------- API ----------
 FROM base AS api
