@@ -1,40 +1,27 @@
-# QanunKit API: Saudi Legal Search
+# QanunKit API
 
-A backend API for searching Saudi laws and regulations published by the **National Center for Documents and Archives (NCAR)**, [ncar.gov.sa](https://ncar.gov.sa), and for reading their content on demand: inline HTML, Word, text PDF, and scanned or legacy-font PDF via Arabic OCR. It returns page references, plus parts, chapters and articles where they can be identified reliably.
+[![CI](https://github.com/amr-abdeltawab-ahmed/qanunkit-api/actions/workflows/ci.yml/badge.svg)](https://github.com/amr-abdeltawab-ahmed/qanunkit-api/actions/workflows/ci.yml)
+[![License: proprietary](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
 
-> **NCAR is the authoritative source.** Every response links to the official NCAR page or file. Extracted text is machine-generated, and OCR output in particular is not verified legal text.
+**An unofficial API for searching Saudi laws and regulations published by the National Center for Documents and Archives (NCAR), [ncar.gov.sa](https://ncar.gov.sa).** It returns metadata with links to the official source and, where the operator has permission, reads documents on demand: HTML, Word, PDF, and scanned PDF through Arabic OCR.
+
+> [!IMPORTANT]
+> This is an independent project, not affiliated with or endorsed by NCAR or any other government entity. **NCAR is the authoritative source**, and every document links to it. Extracted text is machine-generated and is not verified legal text.
 >
-> **Content extraction is off by default** (`CONTENT_EXTRACTION_ENABLED=false`). NCAR's terms allow downloading and linking, but not reproducing documents on another site. Search, metadata and official links always work; enable `/content` and `/pages` only once NCAR has authorized it ([details](#ncar-integration-and-limitations)).
+> **Content extraction is off by default.** NCAR's terms, as last read (2023 text), allow downloading and linking but not reproducing documents on another site. Turn it on only with NCAR's authorization ([details](#ncar-integration-and-limitations)).
 
-Status (2026-12-15): search, browse, filters, details and content reading are verified against **live NCAR**. Planning and progress records are in [`docs/PLAN.md`](docs/PLAN.md) and [`docs/PROGRESS.md`](docs/PROGRESS.md).
-
-## Contents
-
-1. [Features](#features)
-2. [Architecture](#architecture)
-3. [Requirements](#requirements)
-4. [Setup with Docker (recommended)](#setup-with-docker-recommended)
-5. [Local development without Docker](#local-development-without-docker)
-6. [Configuration](#configuration)
-7. [API usage](#api-usage)
-8. [Swagger and Postman](#swagger-and-postman)
-9. [Testing](#testing)
-10. [Operations](#operations)
-11. [Security](#security)
-12. [NCAR integration and limitations](#ncar-integration-and-limitations)
-13. [Troubleshooting](#troubleshooting)
-14. [Project layout](#project-layout)
+[Features](#features) · [Architecture](#architecture) · [Quick start](#quick-start) · [Configuration](#configuration) · [API](#api) · [Testing](#testing) · [Operations](#operations) · [Security](#security) · [Limitations](#ncar-integration-and-limitations) · [Development](#development) · [License](#license)
 
 ## Features
 
 - **Search** with the filters of NCAR's public "Laws and Regulations" form (approval instrument, category, issuing body, number, dates, gazette issue, validity…).
-- **Built-in fallback for NCAR's search.** NCAR's search endpoint currently returns an error, so a metadata catalog of all ~6,900 documents, synced from NCAR's public list, takes over automatically. It matches Arabic text regardless of hamza, alef, yaa and taa-marbuta forms, and ranks by relevance.
+- **Built-in fallback for NCAR's search.** When NCAR's search endpoint fails, as it did when last checked (2026-12-15), a metadata catalog synced from NCAR's public list (about 6,900 documents) takes over. It matches Arabic text regardless of hamza, alef, yaa and taa-marbuta forms, and ranks by relevance.
 - **Document metadata:** Hijri dates with Gregorian equivalents (Umm al-Qura), validity, issuing authority, Umm al-Qura gazette issue, related documents, and links to the official files.
 - **On-demand content:** small files (HTML, Word) are extracted in the request. PDFs are processed by a background worker: the request returns `202` with a job id, which you poll.
 - **Arabic OCR** (OCRmyPDF + Tesseract `ara+eng`) for scanned PDFs, and for PDFs whose embedded text is unreadable legacy-font mojibake.
 - **Legal structure:** articles (ordinal words, Arabic-Indic or Western digits), parts, chapters and sections, with page ranges. Nothing is invented when the structure isn't reliable.
 - **No permanent text storage:** PostgreSQL holds metadata only. Extracted text lives in Redis with a TTL (brotli-compressed).
-- **Hardened:** strict input validation, SSRF-safe downloads (host allowlist, redirect checks, private-IP blocking), file-type checks by magic bytes, size and time limits, rate limiting, and no internal error leaks.
+- **Defensive by default:** strict input validation, downloads from allowed hosts only, file-type checks, size and time limits, and rate limiting.
 
 ## Architecture
 
@@ -71,25 +58,21 @@ Status (2026-12-15): search, browse, filters, details and content reading are ve
 | For | Needs |
 |---|---|
 | Running (Docker) | Docker Engine 24+ and Docker Compose v2.20+. About 3.5 GB RAM free for the default limits, about 4 GB disk for images. |
-| Live NCAR access | **Outbound HTTPS to `ncar.gov.sa` from the host.** NCAR drops connections from many networks; check with `scripts/check-ncar.sh` (below). |
+| Live NCAR access | **Outbound HTTPS to `ncar.gov.sa` from the host.** NCAR does not answer every network; check with `scripts/check-ncar.sh` (below). |
 | Local development | Node.js 24, npm 11. For scanned PDFs: `ocrmypdf`, `tesseract-ocr`, `tesseract-ocr-ara`, `ghostscript`. |
 
-## Setup with Docker (recommended)
+## Quick start
 
 ### 1. Configure
 
 ```bash
+git clone https://github.com/amr-abdeltawab-ahmed/qanunkit-api.git
+cd qanunkit-api
 cp .env.example .env
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> .env
 ```
 
-Edit `.env`. At minimum:
-
-| Variable | Set it to |
-|---|---|
-| `POSTGRES_PASSWORD` | a strong password. Set it **before the first start**; see [Changing the database password](#changing-the-database-password) |
-| `CORS_ORIGINS` | your front-end origin(s), e.g. `https://app.example.com` (empty = no browser cross-origin access) |
-| `TRUST_PROXY` | `true` when running behind a reverse proxy or load balancer, otherwise all clients share one rate limit |
-| `CONTENT_EXTRACTION_ENABLED` | keep `false` unless NCAR has authorized content reuse (`true` for local testing) |
+The password is fixed at the first start; see [Changing the database password](#changing-the-database-password). The other settings have working defaults, listed under [Configuration](#configuration).
 
 ### 2. Check that this host can reach NCAR
 
@@ -97,7 +80,7 @@ Edit `.env`. At minimum:
 sh scripts/check-ncar.sh
 ```
 
-It needs only `sh` and `curl`, makes at most 5 small requests, and exits `0` when NCAR is usable. Each check is labelled `OK`, `TIMEOUT` (filtered network), `TCP-REFUSED`, `TLS-FAILURE` or `HTTP-ERROR`. Today the `search` line reports an error from NCAR's side (status 402), which is expected; the API covers it with the catalog. If everything times out, use a different network or server (see [limitations](#ncar-integration-and-limitations)).
+It needs only `sh` and `curl`, makes at most 5 small requests, and exits `0` when NCAR is usable. Each check is labelled `OK`, `TIMEOUT` (filtered network), `TCP-REFUSED`, `TLS-FAILURE` or `HTTP-ERROR`. The `search` line may report an error from NCAR's side (status 402); the API covers it with the catalog. If everything times out, NCAR does not serve your network, and the API cannot work there.
 
 ### 3. Start
 
@@ -107,7 +90,7 @@ docker compose ps            # migrate: Exited (0); api: healthy; worker, postgr
 curl localhost:3000/health   # {"status":"ok","db":"up","redis":"up"}
 ```
 
-### 4. Wait for the first catalog sync (about 3–4 minutes)
+### 4. Wait for the first catalog sync (3 to 4 minutes)
 
 On first start the worker builds the search catalog from NCAR's public list (about 69 requests, rate-limited):
 
@@ -136,7 +119,7 @@ docker compose down                        # stop (data kept in the pgdata volum
 docker compose down -v                     # stop and DELETE the database volume
 ```
 
-## Local development without Docker
+### Development without Docker
 
 ```bash
 npm ci
@@ -165,6 +148,7 @@ npm run typecheck
 | `start` / `start:worker` | run the compiled API or worker |
 | `typecheck` | TypeScript strict check |
 | `test` / `test:watch` | Vitest |
+| `lint` / `format` / `format:check` | Oxlint / Prettier |
 | `prisma:generate` / `prisma:migrate` | Prisma client / apply migrations |
 | `fixtures` | regenerate the synthetic test documents (in a container) |
 
@@ -176,13 +160,14 @@ All settings are environment variables, validated at startup; the app refuses to
 |---|---|---|
 | **App** | | |
 | `NODE_ENV` | `development` | `production` in deployments |
-| `PORT` | `3000` | port inside the container |
-| `API_PORT` | `3000` | port published on the host (compose) |
+| `API_PORT` | `3000` | port on this machine; the API listens on `127.0.0.1` only |
+| `PORT` | `3000` | port of the process when run without Docker |
 | **Database** | | |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `qanunkit` / `qanunkit` / `qanunkit` | credentials and name; applied only when the volume is first created |
+| `POSTGRES_PASSWORD` | required | password of the bundled database, applied only when the volume is first created |
+| `POSTGRES_USER` / `POSTGRES_DB` | `qanunkit` / `qanunkit` | user and database name, applied at the same time |
 | **HTTP** | | |
 | `CORS_ORIGINS` | *(empty)* | comma-separated allowed origins, or `*` |
-| `TRUST_PROXY` | `false` | `true` behind a reverse proxy (correct client IPs for the rate limit) |
+| `TRUST_PROXY` | `0` | number of reverse proxies in front of the API. With too few, all visitors share one rate limit; with too many, they can fake their address and escape it |
 | `RATE_LIMIT_MAX` / `RATE_LIMIT_WINDOW_SECONDS` | `60` / `60` | requests per client IP per window; `0` disables |
 | **NCAR source** | | |
 | `NCAR_BASE_URL` | `https://ncar.gov.sa` | |
@@ -210,7 +195,7 @@ All settings are environment variables, validated at startup; the app refuses to
 
 Resource limits are set directly in `docker-compose.yml`: api 512 MB / 1 CPU, worker 2 GB / 2 CPUs, postgres 512 MB, redis 768 MB (Redis `maxmemory 512mb`).
 
-## API usage
+## API
 
 Base path: `/api/v1/legal`. Responses:
 
@@ -305,7 +290,7 @@ Content response (abridged):
 | 503 | `SOURCE_UNAVAILABLE`, `SEARCH_UNAVAILABLE`, `QUEUE_UNAVAILABLE`, `QUEUE_BUSY` |
 | 504 | `PROCESSING_TIMEOUT` |
 
-## Swagger and Postman
+### Swagger and Postman
 
 - **Swagger UI:** http://localhost:3000/docs. **OpenAPI 3.1:** http://localhost:3000/openapi.json, which you can import into any client or code generator.
 - **Postman:** import `postman/QanunKit.postman_collection.json` and `postman/QanunKit.local.postman_environment.json` (sets `baseUrl`).
@@ -336,7 +321,7 @@ The Docker test run uses its own database (`qanunkit_test`) and Redis DB 1, so i
 | **Live-source** | today's ncar.gov.sa still matches | `LIVE_NCAR=1 docker compose --profile test run --rm test npx vitest run test/live` |
 | **Requires authorization** | the content pipeline on a live document | add `LIVE_NCAR_CONTENT=1`. A pass doesn't mean serving content is permitted. |
 
-Latest result: **168 passed, 5 skipped** (the live suite, which is opt-in). Test documents are synthetic and regenerated with `npm run fixtures`. Real NCAR files are never committed: `test/fixtures/real-samples.json` lists URL + SHA-256, and the fetch script downloads them locally.
+Test documents are synthetic and regenerated with `npm run fixtures`. Real NCAR files are never committed: `test/fixtures/real-samples.json` lists URL + SHA-256, and the fetch script downloads them locally.
 
 ## Operations
 
@@ -362,26 +347,28 @@ or, on a disposable dev setup, recreate the volume: `docker compose down -v && d
 
 - [ ] `sh scripts/check-ncar.sh` passes from the server (except the known `search` 402)
 - [ ] `.env`: strong `POSTGRES_PASSWORD`, `NODE_ENV=production`, real `CORS_ORIGINS`
-- [ ] TLS reverse proxy in front of `API_PORT`; `TRUST_PROXY=true`
+- [ ] reverse proxy with HTTPS in front of `API_PORT`; `TRUST_PROXY=1`
 - [ ] `CONTENT_EXTRACTION_ENABLED` decided (keep `false` without NCAR authorization)
 - [ ] `/health` is ok; `catalog sync completed` appears in the worker log
 - [ ] database backups scheduled; log collection set up
 
 ## Security
 
+To report a vulnerability, follow the [security policy](SECURITY.md).
+
 - All inputs are validated with zod (strict). No endpoint accepts a URL.
 - Downloads: https only, from `ALLOWED_SOURCE_HOSTS`, with the host re-checked on every redirect. Private and loopback addresses are rejected at DNS-lookup time, which also blocks DNS rebinding. Size is capped while streaming; there's a total time limit and an idle limit.
 - Files are identified by magic bytes, not names or headers. They go into random-named private temp directories that are always deleted. Nothing downloaded is executed; OCR runs via `execFile` without a shell.
 - helmet headers, explicit CORS, per-IP rate limiting, a 10 KB body limit, and generic 500 messages (internals are logged, never returned).
-- Containers run as a non-root user, with an init process (no zombie OCR processes) and memory and CPU limits. PostgreSQL and Redis are never published to the host.
+- Containers run as a non-root user, with an init process (no zombie OCR processes) and memory and CPU limits. PostgreSQL and Redis are not published to the host, and the API listens on `127.0.0.1` only.
 - No personal data is stored. Secrets live only in `.env`, which is git- and docker-ignored.
 
 ## NCAR integration and limitations
 
 1. **No official API.** The provider uses only the anonymous JSON endpoints that ncar.gov.sa's own public pages call. It never uses logins, tokens, CAPTCHA bypasses or admin routes. Responses are schema-validated, so a change fails loudly (`502 SOURCE_RESPONSE_INVALID`) instead of producing wrong data.
-2. **NCAR's search endpoint is broken** (verified 2026-12-15). Every anonymous search returns `status 0 / 402`, including the exact request NCAR's own site builds. The catalog fallback covers text, number, approval instrument, dates and validity. Classification filters need NCAR's search and return `422 UNSUPPORTED_FILTER` until it works again; `SEARCH_BACKEND=auto` switches back to it automatically.
-3. **Network access.** NCAR silently drops connections from many networks; a test from 30 countries had none connect. Others work, for example a VPN exit in France. This isn't simply "Saudi-only". Run `scripts/check-ncar.sh` on your server.
-4. **Terms of use.** NCAR's terms (2023 text) allow copying, downloading and linking, but forbid reproducing documents "on another site". **Serving extracted content to third parties needs NCAR's written authorization**, which is why extraction is off by default.
+2. **NCAR's search endpoint returned an error for every anonymous search** when last checked (2026-12-15). The catalog fallback covers text, number, approval instrument, dates and validity. Classification filters need NCAR's search and return `422 UNSUPPORTED_FILTER` until it works again; `SEARCH_BACKEND=auto` switches back to it automatically.
+3. **Network access.** NCAR does not answer connections from every network. Run `scripts/check-ncar.sh` on your server first.
+4. **Terms of use.** The last text available to this project (2023) allows copying, downloading and linking, but forbids reproducing documents "on another site". **Serving extracted content to third parties needs NCAR's written authorization**, which is why extraction is off by default. Read the current terms before you run the API.
 5. **OCR quality.** On real scans, Arabic words are mostly right, but **numbers and dates are unreliable**. Document numbers and dates in the API always come from NCAR metadata, never from OCR. Article detection on OCR text can miss some articles; `confidence` is `null` because OCRmyPDF doesn't report one.
 6. **NCAR data quirks:**
    - Ids are randomized per response, so documents are identified by a fingerprint of number, Hijri date and title.
@@ -403,7 +390,7 @@ or, on a disposable dev setup, recreate the volume: `docker compose down -v && d
 | `503 QUEUE_BUSY` | more than `MAX_QUEUED_JOBS` extractions waiting; retry later or add workers |
 | OCR text has wrong numbers | known Tesseract weakness with Arabic digits; rely on the metadata fields and the NCAR original |
 
-## Project layout
+## Development
 
 ```
 src/
@@ -420,5 +407,14 @@ prisma/                              schema and migrations
 test/                                unit, integration, samples, live tests, fixtures, fake NCAR server
 postman/                             Postman collection and environment
 scripts/                             check-ncar.sh, fetch-real-samples.mjs, fixture generator
-docs/PLAN.md, docs/PROGRESS.md       design, decisions, verification status
 ```
+
+GitHub Actions runs the linter, format check, type check, the full test suite in Docker, a start of the whole stack, a dependency audit and a secret scan on every pull request, and weekly. CI never calls NCAR.
+
+## License
+
+Copyright © 2026 Amr Abdeltawab. All rights reserved. The code is public for viewing and evaluation; this is not open-source software. Any other use, including building on it or running it as a service, needs written permission. See [LICENSE](LICENSE). Documents and metadata from NCAR are not covered and remain subject to NCAR's terms.
+
+## Author
+
+[Amr Abdeltawab](https://github.com/amr-abdeltawab-ahmed) · [amrabdeltawab.com](https://www.amrabdeltawab.com)
