@@ -1,13 +1,16 @@
 # syntax=docker/dockerfile:1
 
 # ---------- base ----------
-FROM node:24-trixie-slim AS base
+# Alpine ships fixed Pillow and libxml2 packages for the OCR tools; Debian 13 does not yet.
+FROM node:24-alpine3.25 AS base
+# Security fixes published after the base image was built.
+RUN apk upgrade --no-cache
 WORKDIR /app
 
 # ---------- dependencies (incl. dev, for build/test/migrate) ----------
 FROM base AS deps
 # OpenSSL is needed by the Prisma schema engine (migrations); runtime uses the pg driver adapter.
-RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache openssl
 COPY package.json package-lock.json ./
 RUN npm ci --include=dev --no-audit --no-fund
 
@@ -30,10 +33,9 @@ RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force \
 
 # ---------- OCR toolchain (worker + tests only; the API image stays small) ----------
 FROM base AS ocr
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      ocrmypdf tesseract-ocr tesseract-ocr-ara tesseract-ocr-eng tesseract-ocr-osd ghostscript \
- && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache \
+      ocrmypdf ghostscript tesseract-ocr \
+      tesseract-ocr-data-ara tesseract-ocr-data-eng tesseract-ocr-data-osd
 
 # ---------- API ----------
 FROM base AS api
