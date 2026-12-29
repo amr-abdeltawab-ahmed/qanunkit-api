@@ -18,7 +18,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-qanunkit}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    mem_limit: 512m   # metadata only: a small table
+    mem_limit: 512m # metadata only: a small table
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -31,7 +31,7 @@ services:
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
-    mem_limit: 768m   # above Redis' own maxmemory (512mb) for overhead
+    mem_limit: 768m # above Redis' own maxmemory (512mb) for overhead
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

@@ -27,8 +27,14 @@ export function createApp(): express.Express {
 
   app.get("/health", async (_req, res) => {
     const [db, cache] = await Promise.all([
-      prisma.$queryRaw`SELECT 1`.then(() => "up" as const, () => "down" as const),
-      redis.ping().then(() => "up" as const, () => "down" as const),
+      prisma.$queryRaw`SELECT 1`.then(
+        () => "up" as const,
+        () => "down" as const,
+      ),
+      redis.ping().then(
+        () => "up" as const,
+        () => "down" as const,
+      ),
     ]);
     const ok = db === "up" && cache === "up";
     res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "degraded", db, redis: cache });
@@ -39,11 +45,7 @@ export function createApp(): express.Express {
   });
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
-  app.use(
-    "/api/v1/legal",
-    rateLimit({ redis, max: env.RATE_LIMIT_MAX, windowSeconds: env.RATE_LIMIT_WINDOW_SECONDS }),
-    legalRouter,
-  );
+  app.use("/api/v1/legal", rateLimit({ redis, max: env.RATE_LIMIT_MAX, windowSeconds: env.RATE_LIMIT_WINDOW_SECONDS }), legalRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

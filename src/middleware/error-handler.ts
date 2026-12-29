@@ -35,8 +35,6 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (status === 500) logger.error("unhandled error", { path: req.path, ...errorFields(err) });
   res.status(status).json({
     success: false,
-    error: status === 500
-      ? { code: "INTERNAL_ERROR", message: "An unexpected error occurred." }
-      : { code: "VALIDATION_ERROR", message: "Malformed request." },
+    error: status === 500 ? { code: "INTERNAL_ERROR", message: "An unexpected error occurred." } : { code: "VALIDATION_ERROR", message: "Malformed request." },
   });
 };

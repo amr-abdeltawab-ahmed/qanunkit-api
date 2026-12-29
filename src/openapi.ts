@@ -5,12 +5,15 @@ const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const json = (schema: object) => ({ "application/json": { schema } });
 const ok = (data: object, extra: Record<string, object> = {}) =>
   json({ type: "object", properties: { success: { const: true }, data, ...extra }, required: ["success", "data"] });
-const errors = (...codes: number[]) =>
-  Object.fromEntries(codes.map((c) => [String(c), { $ref: `#/components/responses/Error${c}` }]));
+const errors = (...codes: number[]) => Object.fromEntries(codes.map((c) => [String(c), { $ref: `#/components/responses/Error${c}` }]));
 
 const q = (name: string, schema: object, description: string) => ({ name, in: "query", required: false, schema, description });
 const id = { name: "id", in: "path", required: true, schema: { type: "string", format: "uuid" } };
-const sourceParam = q("source", { enum: ["html", "word", "printed", "original", "translated"] }, "Which source file to read. Default: html > word > printed > original (first available).");
+const sourceParam = q(
+  "source",
+  { enum: ["html", "word", "printed", "original", "translated"] },
+  "Which source file to read. Default: html > word > printed > original (first available).",
+);
 
 const errorResponse = (description: string) => ({ description, content: json(ref("Error")) });
 
@@ -62,13 +65,20 @@ export const openApiDocument = {
           q("translated", { type: "boolean" }, "Only documents with a translation"),
           q("page", { type: "integer", minimum: 1, default: 1 }, ""),
           q("limit", { type: "integer", minimum: 1, maximum: 50, default: 10 }, ""),
-          q("sort", { enum: ["relevance", "approveDate", "addedOn"] }, "Default: relevance when q is given (catalog search; NCAR's own search orders by approveDate), otherwise approveDate."),
+          q(
+            "sort",
+            { enum: ["relevance", "approveDate", "addedOn"] },
+            "Default: relevance when q is given (catalog search; NCAR's own search orders by approveDate), otherwise approveDate.",
+          ),
           q("order", { enum: ["asc", "desc"], default: "desc" }, ""),
         ],
         responses: {
           "200": {
             description: "Results",
-            content: ok({ type: "array", items: ref("DocumentSummary") }, { pagination: ref("Pagination"), source: { type: "object" }, backend: ref("SearchBackend") }),
+            content: ok(
+              { type: "array", items: ref("DocumentSummary") },
+              { pagination: ref("Pagination"), source: { type: "object" }, backend: ref("SearchBackend") },
+            ),
           },
           ...errors(400, 422, 429, 502, 503),
         },
@@ -93,7 +103,8 @@ export const openApiDocument = {
       get: {
         tags: ["Legal"],
         summary: "Extract document content on demand",
-        description: "Disabled by default (403 CONTENT_DISABLED) until NCAR authorizes content reuse; see CONTENT_EXTRACTION_ENABLED. HTML and small Word files are extracted inline (200). PDFs are processed by a background worker: the first call returns 202 with a job id; poll /jobs/{jobId}, then call again.",
+        description:
+          "Disabled by default (403 CONTENT_DISABLED) until NCAR authorizes content reuse; see CONTENT_EXTRACTION_ENABLED. HTML and small Word files are extracted inline (200). PDFs are processed by a background worker: the first call returns 202 with a job id; poll /jobs/{jobId}, then call again.",
         parameters: [id, sourceParam, q("structure", { type: "boolean", default: true }, "Include detected chapters/articles")],
         responses: {
           "200": { description: "Extracted content", content: ok(ref("DocumentContent")) },
@@ -126,8 +137,14 @@ export const openApiDocument = {
   components: {
     responses: Object.fromEntries(
       [
-        [400, "Invalid request"], [403, "Content extraction disabled"], [404, "Not found"], [415, "Unsupported format"],
-        [422, "Not paginated, or filter unavailable in catalog search"], [429, "Rate limited"], [502, "Source error"], [503, "Source or queue unavailable, or queue busy"],
+        [400, "Invalid request"],
+        [403, "Content extraction disabled"],
+        [404, "Not found"],
+        [415, "Unsupported format"],
+        [422, "Not paginated, or filter unavailable in catalog search"],
+        [429, "Rate limited"],
+        [502, "Source error"],
+        [503, "Source or queue unavailable, or queue busy"],
       ].map(([code, d]) => [`Error${code}`, errorResponse(String(d))]),
     ),
     schemas: {
@@ -156,8 +173,19 @@ export const openApiDocument = {
         ],
       },
       Health: { type: "object", properties: { status: { enum: ["ok", "degraded"] }, db: { enum: ["up", "down"] }, redis: { enum: ["up", "down"] } } },
-      Pagination: { type: "object", properties: { page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer" }, totalPages: { type: "integer" } } },
-      ApprovalTool: { type: "object", properties: { id: { type: "integer" }, nameAr: { type: "string" }, nameEn: { type: ["string", "null"] }, hijriDate: { type: ["string", "null"], example: "1445/10/18" } } },
+      Pagination: {
+        type: "object",
+        properties: { page: { type: "integer" }, limit: { type: "integer" }, total: { type: "integer" }, totalPages: { type: "integer" } },
+      },
+      ApprovalTool: {
+        type: "object",
+        properties: {
+          id: { type: "integer" },
+          nameAr: { type: "string" },
+          nameEn: { type: ["string", "null"] },
+          hijriDate: { type: ["string", "null"], example: "1445/10/18" },
+        },
+      },
       DocumentSummary: {
         type: "object",
         properties: {
@@ -198,7 +226,16 @@ export const openApiDocument = {
         properties: {
           documentId: { type: "string", format: "uuid" },
           title: { type: "string" },
-          source: { type: "object", properties: { code: { type: "string" }, name: { type: "string" }, documentUrl: { type: "string" }, fileUrl: { type: ["string", "null"] }, kind: { type: "string" } } },
+          source: {
+            type: "object",
+            properties: {
+              code: { type: "string" },
+              name: { type: "string" },
+              documentUrl: { type: "string" },
+              fileUrl: { type: ["string", "null"] },
+              kind: { type: "string" },
+            },
+          },
           format: { enum: ["pdf", "docx", "html"] },
           method: { enum: ["pdf_text", "ocr", "docx", "html"] },
           ocr: { type: "boolean" },
@@ -217,8 +254,13 @@ export const openApiDocument = {
                 items: {
                   type: "object",
                   properties: {
-                    number: { type: ["integer", "null"] }, label: { type: "string" }, part: { type: ["string", "null"] },
-                    chapter: { type: ["string", "null"] }, text: { type: "string" }, page: { type: ["integer", "null"] }, endPage: { type: ["integer", "null"] },
+                    number: { type: ["integer", "null"] },
+                    label: { type: "string" },
+                    part: { type: ["string", "null"] },
+                    chapter: { type: ["string", "null"] },
+                    text: { type: "string" },
+                    page: { type: ["integer", "null"] },
+                    endPage: { type: ["integer", "null"] },
                   },
                 },
               },
@@ -228,7 +270,10 @@ export const openApiDocument = {
           cached: { type: "boolean" },
         },
       },
-      Queued: { type: "object", properties: { status: { const: "processing" }, jobId: { type: "string" }, state: { type: "string" }, statusUrl: { type: "string" } } },
+      Queued: {
+        type: "object",
+        properties: { status: { const: "processing" }, jobId: { type: "string" }, state: { type: "string" }, statusUrl: { type: "string" } },
+      },
       JobStatus: {
         type: "object",
         properties: {
@@ -247,7 +292,10 @@ export const openApiDocument = {
         properties: Object.fromEntries(
           ["approvalTools", "categories", "alphabeticalTopics", "issuingOrgs", "generalCategories", "particularCategories"].map((k) => [
             k,
-            { type: "array", items: { type: "object", properties: { id: { type: "integer" }, nameAr: { type: "string" }, nameEn: { type: ["string", "null"] } } } },
+            {
+              type: "array",
+              items: { type: "object", properties: { id: { type: "integer" }, nameAr: { type: "string" }, nameEn: { type: ["string", "null"] } } },
+            },
           ]),
         ),
       },

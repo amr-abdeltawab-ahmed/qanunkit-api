@@ -79,10 +79,27 @@ describe("mapping filters to NCAR's search body", () => {
     const body = toNcarSearchBody(filters({}));
     expect(Object.keys(body).sort()).toEqual(
       [
-        "ApproveDate", "alphabeticalCategory_id", "alphabeticalSubCategory_id", "alphabeticalTopic_id", "approveDate_from",
-        "approveDate_to", "approveTool_id", "documentCategory_id", "generalCategory_id", "governmentalAgency_childId",
-        "governmentalAgency_id", "identical", "is_printed", "is_translated", "is_valid", "name", "number",
-        "omAlQourah_date", "omAlQourah_version", "particularCategory_id", "releaseOrgId",
+        "ApproveDate",
+        "alphabeticalCategory_id",
+        "alphabeticalSubCategory_id",
+        "alphabeticalTopic_id",
+        "approveDate_from",
+        "approveDate_to",
+        "approveTool_id",
+        "documentCategory_id",
+        "generalCategory_id",
+        "governmentalAgency_childId",
+        "governmentalAgency_id",
+        "identical",
+        "is_printed",
+        "is_translated",
+        "is_valid",
+        "name",
+        "number",
+        "omAlQourah_date",
+        "omAlQourah_version",
+        "particularCategory_id",
+        "releaseOrgId",
       ].sort(),
     );
     expect(hasCriteria(body)).toBe(false);
@@ -90,7 +107,17 @@ describe("mapping filters to NCAR's search body", () => {
 
   it("maps values with NCAR's encodings", () => {
     const body = toNcarSearchBody(
-      filters({ q: "العمل", number: "51", numberMatch: "partial", validity: "not_valid", printed: "true", categoryId: "1", issuingOrgId: "7", generalCategoryIds: "1,2", approvedFrom: "2005-01-01" }),
+      filters({
+        q: "العمل",
+        number: "51",
+        numberMatch: "partial",
+        validity: "not_valid",
+        printed: "true",
+        categoryId: "1",
+        issuingOrgId: "7",
+        generalCategoryIds: "1,2",
+        approvedFrom: "2005-01-01",
+      }),
     );
     expect(body).toMatchObject({
       name: "العمل",

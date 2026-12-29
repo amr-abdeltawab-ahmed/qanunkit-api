@@ -56,16 +56,20 @@ describe.skipIf(!live)("NCAR live (metadata)", () => {
     for (const url of Object.values(details.files)) if (url) expect(url).toMatch(/^https:\/\/ncar\.gov\.sa\//);
   });
 
-  it.skipIf(!liveContent)("[authorization-gated] downloads and extracts one real document", async () => {
-    expect(details, "details test must pass first").toBeDefined();
-    const kind = (["word", "printed", "original"] as const).find((k) => details!.files[k]);
-    expect(kind, "document has no downloadable file").toBeDefined();
-    const fileUrl = details!.files[kind!]!;
-    const content = await processRemoteDocument(
-      { documentId: "live", title: details!.title, source: { code: "ncar", name: "NCAR", documentUrl: details!.documentUrl, fileUrl, kind: kind! } },
-      { timeoutMs: 120_000 },
-    );
-    expect(content.text.length).toBeGreaterThan(50);
-    expect(content.text).toMatch(/\p{Script=Arabic}/u);
-  }, 900_000);
+  it.skipIf(!liveContent)(
+    "[authorization-gated] downloads and extracts one real document",
+    async () => {
+      expect(details, "details test must pass first").toBeDefined();
+      const kind = (["word", "printed", "original"] as const).find((k) => details!.files[k]);
+      expect(kind, "document has no downloadable file").toBeDefined();
+      const fileUrl = details!.files[kind!]!;
+      const content = await processRemoteDocument(
+        { documentId: "live", title: details!.title, source: { code: "ncar", name: "NCAR", documentUrl: details!.documentUrl, fileUrl, kind: kind! } },
+        { timeoutMs: 120_000 },
+      );
+      expect(content.text.length).toBeGreaterThan(50);
+      expect(content.text).toMatch(/\p{Script=Arabic}/u);
+    },
+    900_000,
+  );
 });

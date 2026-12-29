@@ -18,7 +18,10 @@ import { startFakeNcar, type FakeNcar } from "../helpers/ncar-server.js";
  * End-to-end: HTTP API + BullMQ worker + PostgreSQL + Redis, against a local fake NCAR that serves
  * archived real NCAR responses. Runs inside `docker compose --profile test run --rm test`.
  */
-const infraUp = await Promise.all([prisma.$queryRaw`SELECT 1`, redis.ping()]).then(() => true, () => false);
+const infraUp = await Promise.all([prisma.$queryRaw`SELECT 1`, redis.ping()]).then(
+  () => true,
+  () => false,
+);
 const hasOcr = (() => {
   try {
     execFileSync("ocrmypdf", ["--version"], { stdio: "ignore" });
@@ -35,9 +38,18 @@ describe.skipIf(!infraUp)("API integration", () => {
   let ids: string[] = [];
 
   /** Points the next details fetch of a document at the given files (each document is used once). */
-  const setFiles = (files: Partial<Record<"content_ar" | "wordAttachPath" | "printedAttachPath" | "originalAttachPath" | "translatedAttachPath", string | null>>) => {
+  const setFiles = (
+    files: Partial<Record<"content_ar" | "wordAttachPath" | "printedAttachPath" | "originalAttachPath" | "translatedAttachPath", string | null>>,
+  ) => {
     for (const k of Object.keys(ncar.details)) delete ncar.details[k];
-    Object.assign(ncar.details, { content_ar: null, wordAttachPath: null, printedAttachPath: null, originalAttachPath: null, translatedAttachPath: null, ...files });
+    Object.assign(ncar.details, {
+      content_ar: null,
+      wordAttachPath: null,
+      printedAttachPath: null,
+      originalAttachPath: null,
+      translatedAttachPath: null,
+      ...files,
+    });
   };
 
   async function waitForJob(jobId: string, timeoutMs = 120_000): Promise<Record<string, unknown>> {
@@ -80,7 +92,12 @@ describe.skipIf(!infraUp)("API integration", () => {
     expect(res.status).toBe(200);
     expect(res.body.pagination).toEqual({ page: 1, limit: 10, total: 6084, totalPages: 609 });
     expect(res.body.data).toHaveLength(10);
-    expect(res.body.data[0]).toMatchObject({ id: expect.stringMatching(/^[0-9a-f-]{36}$/), source: "ncar", hijriDate: "1445/10/18", publicationDate: "2024-04-27" });
+    expect(res.body.data[0]).toMatchObject({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      source: "ncar",
+      hijriDate: "1445/10/18",
+      publicationDate: "2024-04-27",
+    });
     expect(res.body.data[0].documentUrl).toMatch(new RegExp(`^${ncar.url}/document-details/`));
 
     const call = ncar.requests.find((r) => r.path.includes("document-search"))!;
@@ -165,7 +182,12 @@ describe.skipIf(!infraUp)("API integration", () => {
     const content = await request(app).get(`/api/v1/legal/documents/${ids[3]}/content`);
     expect(content.status).toBe(200);
     expect(content.body.data).toMatchObject({ method: "pdf_text", pageCount: 2, cached: true });
-    expect(content.body.data.structure.articles.map((a: { number: number; page: number }) => [a.number, a.page])).toEqual([[1, 1], [2, 1], [3, 2], [4, 2]]);
+    expect(content.body.data.structure.articles.map((a: { number: number; page: number }) => [a.number, a.page])).toEqual([
+      [1, 1],
+      [2, 1],
+      [3, 2],
+      [4, 2],
+    ]);
 
     const page = await request(app).get(`/api/v1/legal/documents/${ids[3]}/pages/2`);
     expect(page.status).toBe(200);
@@ -353,7 +375,9 @@ describe.skipIf(!infraUp)("API integration", () => {
       expect(b.body.data).toHaveLength(1);
       expect((await docs().query({ number: "٨٦٠" })).body.data.map((d: { documentNumber: string }) => d.documentNumber)).toEqual(["860"]);
       expect((await docs().query({ number: "م/207" })).body.data).toHaveLength(1);
-      expect((await docs().query({ number: "20", numberMatch: "partial" })).body.data.map((d: { documentNumber: string }) => d.documentNumber)).toEqual(["م/207"]);
+      expect((await docs().query({ number: "20", numberMatch: "partial" })).body.data.map((d: { documentNumber: string }) => d.documentNumber)).toEqual([
+        "م/207",
+      ]);
     });
 
     it("supports approval tool, validity and date filters with paging and sorting", async () => {
@@ -411,7 +435,9 @@ describe.skipIf(!infraUp)("API integration", () => {
       SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'legal_documents'`;
     const names = columns.map((c) => c.column_name);
     expect(names).not.toEqual(expect.arrayContaining(["content", "text", "content_ar", "pages"]));
-    const rows = await prisma.$queryRaw<{ n: bigint }[]>`SELECT count(*) AS n FROM legal_documents WHERE row_to_json(legal_documents)::text LIKE '%يسمى هذا النظام%'`;
+    const rows = await prisma.$queryRaw<
+      { n: bigint }[]
+    >`SELECT count(*) AS n FROM legal_documents WHERE row_to_json(legal_documents)::text LIKE '%يسمى هذا النظام%'`;
     expect(Number(rows[0]!.n)).toBe(0);
   });
 

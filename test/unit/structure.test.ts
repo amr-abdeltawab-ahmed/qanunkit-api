@@ -3,11 +3,25 @@ import { detectStructure, parseOrdinal } from "../../src/modules/documents/struc
 
 describe("parseOrdinal", () => {
   it.each([
-    ["الأولى", 1], ["الاولى", 1], ["الأول", 1], ["الثانية", 2], ["العاشرة", 10],
-    ["الحادية عشرة", 11], ["الثانية عشرة", 12], ["التاسع عشر", 19],
-    ["العشرون", 20], ["الحادية والعشرون", 21], ["الخامسة والأربعون", 45], ["التسعون", 90],
-    ["المائة", 100], ["العاشرة بعد المائة", 110], ["الخامسة والعشرون بعد المائة", 125], ["الثالثة بعد المائتين", 203],
-    ["5", 5], ["٢٤٥", 245], ["(7)", 7],
+    ["الأولى", 1],
+    ["الاولى", 1],
+    ["الأول", 1],
+    ["الثانية", 2],
+    ["العاشرة", 10],
+    ["الحادية عشرة", 11],
+    ["الثانية عشرة", 12],
+    ["التاسع عشر", 19],
+    ["العشرون", 20],
+    ["الحادية والعشرون", 21],
+    ["الخامسة والأربعون", 45],
+    ["التسعون", 90],
+    ["المائة", 100],
+    ["العاشرة بعد المائة", 110],
+    ["الخامسة والعشرون بعد المائة", 125],
+    ["الثالثة بعد المائتين", 203],
+    ["5", 5],
+    ["٢٤٥", 245],
+    ["(7)", 7],
   ])("%s → %i", (raw, n) => {
     expect(parseOrdinal(raw)).toBe(n);
   });
@@ -50,7 +64,10 @@ describe("detectStructure", () => {
   it("works on unpaginated text (DOCX/HTML) with null page numbers", () => {
     const s = detectStructure("المادة 1: أ\nالمادة 2: ب");
     expect(s.detected).toBe(true);
-    expect(s.articles.map((a) => [a.number, a.text, a.page])).toEqual([[1, "أ", null], [2, "ب", null]]);
+    expect(s.articles.map((a) => [a.number, a.text, a.page])).toEqual([
+      [1, "أ", null],
+      [2, "ب", null],
+    ]);
   });
 
   it("accepts OCR-mirrored brackets and does not trust a number that breaks the sequence", () => {
@@ -66,7 +83,11 @@ describe("detectStructure", () => {
   });
 
   it("does not fabricate structure for text without reliable article boundaries", () => {
-    expect(detectStructure("قرر مجلس الوزراء ما يلي:\nأولاً: الموافقة على الاتفاقية.\nثانياً: يبلغ هذا القرار.")).toEqual({ detected: false, headings: [], articles: [] });
+    expect(detectStructure("قرر مجلس الوزراء ما يلي:\nأولاً: الموافقة على الاتفاقية.\nثانياً: يبلغ هذا القرار.")).toEqual({
+      detected: false,
+      headings: [],
+      articles: [],
+    });
     // A single article or references inside sentences are not a structure.
     expect(detectStructure("المادة الأولى:\nنص").detected).toBe(false);
     expect(detectStructure("وفقاً للمادة الثانية من النظام\nوالمادة السابقة").detected).toBe(false);

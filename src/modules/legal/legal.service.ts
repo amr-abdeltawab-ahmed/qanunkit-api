@@ -91,7 +91,8 @@ async function sourceSearch(filters: SearchFilters) {
 /** Search over the locally synced metadata catalog (titles, numbers, dates). */
 async function catalogSearch(filters: SearchFilters) {
   const state = await getCatalogState(SOURCE.code);
-  if (!state.syncedAt) throw new AppError("SEARCH_UNAVAILABLE", "Search is temporarily unavailable: the source search failed and the metadata catalog has not been built yet.");
+  if (!state.syncedAt)
+    throw new AppError("SEARCH_UNAVAILABLE", "Search is temporarily unavailable: the source search failed and the metadata catalog has not been built yet.");
   const unsupported = unsupportedCatalogFilters(filters);
   if (unsupported.length > 0) {
     throw new AppError(
@@ -163,9 +164,7 @@ export async function getDocument(id: string) {
 
 // ---------- content ----------
 
-export type ContentOutcome =
-  | { kind: "ready"; content: DocumentContent & { cached: boolean } }
-  | { kind: "queued"; jobId: string; state: string };
+export type ContentOutcome = { kind: "ready"; content: DocumentContent & { cached: boolean } } | { kind: "queued"; jobId: string; state: string };
 
 function contentTarget(row: DocumentRow, kind: ContentSource, fileUrl: string | null): ContentTarget {
   return {

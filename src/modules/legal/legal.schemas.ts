@@ -42,7 +42,12 @@ export const searchQuerySchema = z
     approvedOn: isoDate.optional(),
     approvedFrom: isoDate.optional(),
     approvedTo: isoDate.optional(),
-    gazetteIssue: one(z.string().trim().regex(/^\d{1,6}$/, "Expected a gazette issue number")).optional(),
+    gazetteIssue: one(
+      z
+        .string()
+        .trim()
+        .regex(/^\d{1,6}$/, "Expected a gazette issue number"),
+    ).optional(),
     gazetteDate: isoDate.optional(),
     validity: one(z.enum(["valid", "not_valid"])).optional(),
     printed: bool.optional(),

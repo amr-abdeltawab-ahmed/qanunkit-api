@@ -71,10 +71,11 @@ export function mapDetails(d: NcarDetails, baseUrl: string): SourceDocumentDetai
   return {
     ...mapSummary(d, baseUrl),
     summary: clean(d.summery_ar),
-    tags: (d.tags ?? "").split(/\r?\n|،|,/).map((t) => t.trim()).filter(Boolean),
-    issuingAuthority: d.releaseOrgnization
-      ? { nameAr: d.releaseOrgnization.name_ar.trim(), nameEn: clean(d.releaseOrgnization.name_en) }
-      : null,
+    tags: (d.tags ?? "")
+      .split(/\r?\n|،|,/)
+      .map((t) => t.trim())
+      .filter(Boolean),
+    issuingAuthority: d.releaseOrgnization ? { nameAr: d.releaseOrgnization.name_ar.trim(), nameEn: clean(d.releaseOrgnization.name_en) } : null,
     gazette: gazette
       ? {
           issue: gazette.version,

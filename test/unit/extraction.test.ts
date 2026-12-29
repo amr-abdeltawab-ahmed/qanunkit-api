@@ -130,7 +130,9 @@ describe("buildContent", () => {
   });
 
   it("treats empty extraction as a failure, never as success", () => {
-    expect(() => buildContent(target, { format: "html", method: "html", text: " \n " })).toThrow(expect.objectContaining({ code: "DOCUMENT_EXTRACTION_FAILED" }));
+    expect(() => buildContent(target, { format: "html", method: "html", text: " \n " })).toThrow(
+      expect.objectContaining({ code: "DOCUMENT_EXTRACTION_FAILED" }),
+    );
   });
 });
 

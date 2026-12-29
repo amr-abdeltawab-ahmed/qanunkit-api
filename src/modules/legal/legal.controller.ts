@@ -22,10 +22,14 @@ function parseSearch(query: unknown) {
 
 function sendQueued(res: Response, jobId: string, state: string): void {
   const statusUrl = `/api/v1/legal/jobs/${encodeURIComponent(jobId)}`;
-  res.status(202).setHeader("Location", statusUrl).setHeader("Retry-After", "5").json({
-    success: true,
-    data: { status: "processing", jobId, state, statusUrl },
-  });
+  res
+    .status(202)
+    .setHeader("Location", statusUrl)
+    .setHeader("Retry-After", "5")
+    .json({
+      success: true,
+      data: { status: "processing", jobId, state, statusUrl },
+    });
 }
 
 export async function search(req: Request, res: Response): Promise<void> {

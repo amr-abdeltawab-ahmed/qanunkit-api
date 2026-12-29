@@ -30,26 +30,50 @@ const table = (pairs: [string, number][]) => new Map(pairs.flatMap(([w, n]) => k
 
 // Ordinals (feminine for المادة, masculine for الباب/الفصل), keyed by matchKey() form.
 const UNITS = table([
-  ["الأولى الأول الحادية الحادي", 1], ["الثانية الثاني", 2], ["الثالثة الثالث", 3], ["الرابعة الرابع", 4],
-  ["الخامسة الخامس", 5], ["السادسة السادس", 6], ["السابعة السابع", 7], ["الثامنة الثامن", 8],
-  ["التاسعة التاسع", 9], ["العاشرة العاشر", 10],
+  ["الأولى الأول الحادية الحادي", 1],
+  ["الثانية الثاني", 2],
+  ["الثالثة الثالث", 3],
+  ["الرابعة الرابع", 4],
+  ["الخامسة الخامس", 5],
+  ["السادسة السادس", 6],
+  ["السابعة السابع", 7],
+  ["الثامنة الثامن", 8],
+  ["التاسعة التاسع", 9],
+  ["العاشرة العاشر", 10],
 ]);
 const TEEN = new Set(k("عشرة عشر"));
 const TENS = table([
-  ["العشرون العشرين", 20], ["الثلاثون الثلاثين", 30], ["الأربعون الأربعين", 40], ["الخمسون الخمسين", 50],
-  ["الستون الستين", 60], ["السبعون السبعين", 70], ["الثمانون الثمانين", 80], ["التسعون التسعين", 90],
+  ["العشرون العشرين", 20],
+  ["الثلاثون الثلاثين", 30],
+  ["الأربعون الأربعين", 40],
+  ["الخمسون الخمسين", 50],
+  ["الستون الستين", 60],
+  ["السبعون السبعين", 70],
+  ["الثمانون الثمانين", 80],
+  ["التسعون التسعين", 90],
 ]);
-const HUNDREDS = table([["المائة المئة", 100], ["المائتين المئتين المائتان المئتان", 200]]);
+const HUNDREDS = table([
+  ["المائة المئة", 100],
+  ["المائتين المئتين المائتان المئتان", 200],
+]);
 const AFTER = matchKey("بعد");
 
 /** Parses an Arabic ordinal ("الحادية والعشرون", "العاشرة بعد المائة") or digits. Null if unrecognized. */
 export function parseOrdinal(raw: string): number | null {
-  const s = matchKey(raw).replace(/[()[\]]/g, "").trim();
+  const s = matchKey(raw)
+    .replace(/[()[\]]/g, "")
+    .trim();
   if (/^\d{1,4}$/.test(s)) return Number(s);
-  let units = 0, teen = 0, tens = 0, hundreds = 0;
+  let units = 0,
+    teen = 0,
+    tens = 0,
+    hundreds = 0;
   let afterSeen = false;
   for (let token of s.split(" ")) {
-    if (token === AFTER) { afterSeen = true; continue; }
+    if (token === AFTER) {
+      afterSeen = true;
+      continue;
+    }
     if (token.startsWith("و") && token.length > 2 && (TENS.has(token.slice(1)) || HUNDREDS.has(token.slice(1)))) token = token.slice(1);
     if (!units && !teen && !tens && UNITS.has(token)) units = UNITS.get(token)!;
     else if (units && units < 10 && !teen && TEEN.has(token)) teen = 10;
@@ -79,7 +103,9 @@ const restOf = (original: string) => {
   return i >= 0 ? original.slice(i + 1).trim() : "";
 };
 
-function classify(line: string): { kind: "article"; number: number | null; rest: string } | { kind: "heading"; type: Heading["type"]; number: number | null; rest: string } | null {
+function classify(
+  line: string,
+): { kind: "article"; number: number | null; rest: string } | { kind: "heading"; type: Heading["type"]; number: number | null; rest: string } | null {
   const key = matchKey(line);
   if (key.length > 160) return null;
   const a = ARTICLE_RE.exec(key);
@@ -125,7 +151,10 @@ function isReliable(articles: Article[]): boolean {
  */
 export function detectStructure(input: PageText[] | string): LegalStructure {
   const lines: Line[] = (typeof input === "string" ? [{ pageNumber: null, text: input }] : input).flatMap((p) =>
-    p.text.split("\n").map((text) => ({ text: text.trim(), page: p.pageNumber })).filter((l) => l.text),
+    p.text
+      .split("\n")
+      .map((text) => ({ text: text.trim(), page: p.pageNumber }))
+      .filter((l) => l.text),
   );
 
   const headings: Heading[] = [];
@@ -153,12 +182,24 @@ export function detectStructure(input: PageText[] | string): LegalStructure {
       const label = line.text;
       headings.push({ type: c.type, number: c.number, label, title, page: line.page });
       const full = title ? `${label} — ${title}` : label;
-      if (c.type === "part") { part = full; chapter = null; } else chapter = full;
+      if (c.type === "part") {
+        part = full;
+        chapter = null;
+      } else chapter = full;
       continue;
     }
     if (c?.kind === "article") {
       close();
-      current = { number: c.number, label: line.text.replace(new RegExp(`${SEP}.*$`), "").trim(), part, chapter, text: "", page: line.page, endPage: line.page, lines: c.rest ? [c.rest] : [] };
+      current = {
+        number: c.number,
+        label: line.text.replace(new RegExp(`${SEP}.*$`), "").trim(),
+        part,
+        chapter,
+        text: "",
+        page: line.page,
+        endPage: line.page,
+        lines: c.rest ? [c.rest] : [],
+      };
       continue;
     }
     if (current) {
