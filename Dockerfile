@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- base ----------
-FROM node:24-trixie-slim AS base
+FROM node:26-trixie-slim AS base
 WORKDIR /app
 
 # ---------- dependencies (incl. dev, for build/test/migrate) ----------
