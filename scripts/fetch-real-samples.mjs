@@ -14,7 +14,10 @@ const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 let failed = 0;
 for (const s of samples) {
   const dest = join(dir, s.file);
-  if (existsSync(dest) && sha(readFileSync(dest)) === s.sha256) { console.log(`ok (cached)  ${s.file}`); continue; }
+  if (existsSync(dest) && sha(readFileSync(dest)) === s.sha256) {
+    console.log(`ok (cached)  ${s.file}`);
+    continue;
+  }
   try {
     let res;
     // The Internet Archive rate-limits (429) and has transient 5xx: retry with backoff.

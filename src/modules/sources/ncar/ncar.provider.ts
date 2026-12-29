@@ -4,25 +4,13 @@ import { httpAgent, httpsAgent } from "../../../lib/http-agents.js";
 import { env } from "../../../config/env.js";
 import { AppError } from "../../../lib/errors.js";
 import { logger } from "../../../lib/logger.js";
-import type {
-  FilterOption,
-  FilterOptions,
-  SearchFilters,
-  SearchResult,
-  SourceDocumentDetails,
-} from "../../legal/legal.types.js";
+import type { FilterOption, FilterOptions, SearchFilters, SearchResult, SourceDocumentDetails } from "../../legal/legal.types.js";
 import { hasCriteria, mapDetails, mapOption, mapSummary, ncarSort, toNcarSearchBody } from "./ncar.mapper.js";
-import {
-  NCAR_OK,
-  ncarDetailsResponse,
-  ncarListResponse,
-  ncarPagedOptions,
-  ncarSearchListData,
-} from "./ncar.schemas.js";
+import { NCAR_OK, ncarDetailsResponse, ncarListResponse, ncarPagedOptions, ncarSearchListData } from "./ncar.schemas.js";
 
 /**
- * NCAR provider. Uses only the anonymous JSON endpoints that ncar.gov.sa's own public pages call
- * (see docs/PLAN.md §8). No authentication, CAPTCHA or admin routes are touched.
+ * NCAR provider. Uses only the anonymous JSON endpoints that ncar.gov.sa's own public pages call.
+ * No authentication, CAPTCHA or admin routes are touched.
  */
 
 export const NCAR_SOURCE = {
@@ -52,12 +40,7 @@ async function throttle(): Promise<void> {
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
 }
 
-async function call<T extends z.ZodType<{ status: number }>>(
-  schema: T,
-  method: "get" | "post",
-  path: string,
-  body?: unknown,
-): Promise<z.infer<T>> {
+async function call<T extends z.ZodType<{ status: number }>>(schema: T, method: "get" | "post", path: string, body?: unknown): Promise<z.infer<T>> {
   await throttle();
   let data: unknown;
   try {
@@ -140,4 +123,3 @@ export async function getFilterOptions(): Promise<FilterOptions> {
     particularCategories,
   };
 }
-

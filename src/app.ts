@@ -13,6 +13,7 @@ import { openApiDocument } from "./openapi.js";
 export function createApp(): express.Express {
   const app = express();
   app.disable("x-powered-by");
+  // A hop count, not "true": trusting every hop would let clients choose their own IP and escape the rate limit.
   app.set("trust proxy", env.TRUST_PROXY);
 
   app.use(helmet());
@@ -26,8 +27,14 @@ export function createApp(): express.Express {
 
   app.get("/health", async (_req, res) => {
     const [db, cache] = await Promise.all([
-      prisma.$queryRaw`SELECT 1`.then(() => "up" as const, () => "down" as const),
-      redis.ping().then(() => "up" as const, () => "down" as const),
+      prisma.$queryRaw`SELECT 1`.then(
+        () => "up" as const,
+        () => "down" as const,
+      ),
+      redis.ping().then(
+        () => "up" as const,
+        () => "down" as const,
+      ),
     ]);
     const ok = db === "up" && cache === "up";
     res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "degraded", db, redis: cache });
@@ -36,14 +43,9 @@ export function createApp(): express.Express {
   app.get("/openapi.json", (_req, res) => {
     res.json(openApiDocument);
   });
-  // Swagger UI needs inline scripts/styles, so relax CSP for /docs only.
-  app.use("/docs", helmet({ contentSecurityPolicy: false }), swaggerUi.serve, swaggerUi.setup(openApiDocument));
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
-  app.use(
-    "/api/v1/legal",
-    rateLimit({ redis, max: env.RATE_LIMIT_MAX, windowSeconds: env.RATE_LIMIT_WINDOW_SECONDS }),
-    legalRouter,
-  );
+  app.use("/api/v1/legal", rateLimit({ redis, max: env.RATE_LIMIT_MAX, windowSeconds: env.RATE_LIMIT_WINDOW_SECONDS }), legalRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

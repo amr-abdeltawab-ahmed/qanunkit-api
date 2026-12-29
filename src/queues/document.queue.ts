@@ -47,21 +47,27 @@ async function guard<T>(op: () => Promise<T>): Promise<T> {
   }
 }
 
-export const getExtractionJob = (jobId: string): Promise<ExtractionJob | undefined> =>
-  guard(() => documentQueue().getJob(jobId));
+export const getExtractionJob = (jobId: string): Promise<ExtractionJob | undefined> => guard(() => documentQueue().getJob(jobId));
 
 /** Worker failures are stored as "CODE: message"; recover the public error from that. */
 export function failureToError(failedReason: string | undefined): AppError {
   const [code, ...rest] = (failedReason ?? "").split(": ");
-  const known: ErrorCode[] = ["NO_DOCUMENT_FILE", "UNSUPPORTED_FORMAT", "DOWNLOAD_TOO_LARGE", "DOWNLOAD_NOT_ALLOWED", "DOWNLOAD_FAILED", "DOCUMENT_EXTRACTION_FAILED", "OCR_FAILED", "PROCESSING_TIMEOUT"];
+  const known: ErrorCode[] = [
+    "NO_DOCUMENT_FILE",
+    "UNSUPPORTED_FORMAT",
+    "DOWNLOAD_TOO_LARGE",
+    "DOWNLOAD_NOT_ALLOWED",
+    "DOWNLOAD_FAILED",
+    "DOCUMENT_EXTRACTION_FAILED",
+    "OCR_FAILED",
+    "PROCESSING_TIMEOUT",
+  ];
   return known.includes(code as ErrorCode)
     ? new AppError(code as ErrorCode, rest.join(": ") || "Document processing failed.")
     : new AppError("DOCUMENT_EXTRACTION_FAILED", "Unable to extract document content.");
 }
 
-export type EnqueueOutcome =
-  | { kind: "queued"; jobId: string; state: string }
-  | { kind: "completed"; content: DocumentContent };
+export type EnqueueOutcome = { kind: "queued"; jobId: string; state: string } | { kind: "completed"; content: DocumentContent };
 
 /**
  * Starts (or joins) extraction for a document source.

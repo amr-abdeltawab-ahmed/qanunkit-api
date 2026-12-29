@@ -1,4 +1,4 @@
-// Metadata and source references only. Extracted document text is never stored here (see docs/PLAN.md §7).
+// Metadata and source references only. Extracted document text is never stored here.
 
 generator client {
   provider     = "prisma-client"

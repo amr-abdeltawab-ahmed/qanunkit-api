@@ -9,7 +9,7 @@ import type { SourceDocumentDetails } from "../../src/modules/legal/legal.types.
  * LIVE-SOURCE tests: call the real ncar.gov.sa. Never run by default.
  *   LIVE_NCAR=1          search, filters, details (metadata + links only)
  *   LIVE_NCAR_CONTENT=1  additionally download and extract one real document. This exercises the
- *                        content pipeline that is disabled by default pending NCAR authorization (B1):
+ *                        content pipeline that is disabled by default pending NCAR authorization:
  *                        a pass proves the pipeline works, not that serving content is permitted.
  * Run: LIVE_NCAR=1 docker compose --profile test run --rm test npx vitest run test/live
  * Requests are throttled to 1/s and kept to a handful.
@@ -56,16 +56,20 @@ describe.skipIf(!live)("NCAR live (metadata)", () => {
     for (const url of Object.values(details.files)) if (url) expect(url).toMatch(/^https:\/\/ncar\.gov\.sa\//);
   });
 
-  it.skipIf(!liveContent)("[authorization-gated] downloads and extracts one real document", async () => {
-    expect(details, "details test must pass first").toBeDefined();
-    const kind = (["word", "printed", "original"] as const).find((k) => details!.files[k]);
-    expect(kind, "document has no downloadable file").toBeDefined();
-    const fileUrl = details!.files[kind!]!;
-    const content = await processRemoteDocument(
-      { documentId: "live", title: details!.title, source: { code: "ncar", name: "NCAR", documentUrl: details!.documentUrl, fileUrl, kind: kind! } },
-      { timeoutMs: 120_000 },
-    );
-    expect(content.text.length).toBeGreaterThan(50);
-    expect(content.text).toMatch(/\p{Script=Arabic}/u);
-  }, 900_000);
+  it.skipIf(!liveContent)(
+    "[authorization-gated] downloads and extracts one real document",
+    async () => {
+      expect(details, "details test must pass first").toBeDefined();
+      const kind = (["word", "printed", "original"] as const).find((k) => details!.files[k]);
+      expect(kind, "document has no downloadable file").toBeDefined();
+      const fileUrl = details!.files[kind!]!;
+      const content = await processRemoteDocument(
+        { documentId: "live", title: details!.title, source: { code: "ncar", name: "NCAR", documentUrl: details!.documentUrl, fileUrl, kind: kind! } },
+        { timeoutMs: 120_000 },
+      );
+      expect(content.text.length).toBeGreaterThan(50);
+      expect(content.text).toMatch(/\p{Script=Arabic}/u);
+    },
+    900_000,
+  );
 });

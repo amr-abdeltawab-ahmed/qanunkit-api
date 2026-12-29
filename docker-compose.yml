@@ -6,7 +6,7 @@ x-logging: &logging
   options: { max-size: "10m", max-file: "5" }
 
 x-app-env: &app-env
-  DATABASE_URL: postgresql://${POSTGRES_USER:-qanunkit}:${POSTGRES_PASSWORD:-qanunkit}@postgres:5432/${POSTGRES_DB:-qanunkit}?schema=public
+  DATABASE_URL: postgresql://${POSTGRES_USER:-qanunkit}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-qanunkit}?schema=public
   REDIS_URL: redis://redis:6379
 
 services:
@@ -14,11 +14,11 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-qanunkit}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qanunkit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-qanunkit}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    mem_limit: 512m   # metadata only: a small table
+    mem_limit: 512m # metadata only: a small table
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -31,7 +31,7 @@ services:
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction"]
-    mem_limit: 768m   # above Redis' own maxmemory (512mb) for overhead
+    mem_limit: 768m # above Redis' own maxmemory (512mb) for overhead
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -57,7 +57,7 @@ services:
     init: true
     logging: *logging
     ports:
-      - "${API_PORT:-3000}:3000"
+      - "127.0.0.1:${API_PORT:-3000}:3000" # put a reverse proxy with HTTPS in front to publish it
     mem_limit: 512m
     cpus: 1
     depends_on:
@@ -90,7 +90,7 @@ services:
     # Separate database and Redis DB index: test runs never touch the dev stack's data.
     command: ["sh", "-c", "npx prisma migrate deploy && npx vitest run"]
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-qanunkit}:${POSTGRES_PASSWORD:-qanunkit}@postgres:5432/qanunkit_test?schema=public
+      DATABASE_URL: postgresql://${POSTGRES_USER:-qanunkit}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/qanunkit_test?schema=public
       REDIS_URL: redis://redis:6379/1
       NODE_ENV: test
       # Opt-in suites (see README "Test categories"): LIVE_NCAR=1, LIVE_NCAR_CONTENT=1

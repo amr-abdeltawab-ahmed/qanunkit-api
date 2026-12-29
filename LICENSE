@@ -1,0 +1,57 @@
+QanunKit API
+Copyright (c) 2026 Amr Abdeltawab. All rights reserved.
+
+PROPRIETARY SOURCE CODE LICENSE
+
+This repository is public so that its source code can be viewed and evaluated.
+It is not open-source software.
+
+1. Ownership
+   Copyright in the original material in this repository (the "Software")
+   remains with Amr Abdeltawab (the "Author") to the extent legally owned by
+   the Author. This license makes no claim over material described in section 5.
+
+2. What you may do
+   You may view the Software on GitHub to read and evaluate it, and use the
+   functions that the GitHub Terms of Service give every user of a public
+   repository, such as viewing and forking it within GitHub. Nothing in this
+   license limits those rights, or any right that applicable law gives you and
+   that cannot be waived.
+   You may also build and run an unmodified copy on your own computer, only to
+   evaluate it personally or to look for security problems to report under SECURITY.md.
+
+3. What needs prior written permission
+   No other permission is granted, expressly or by implication. In particular,
+   without prior written authorization from the Author you may not:
+   a. use the Software, in whole or in part, for commercial purposes;
+   b. modify the Software or create derivative works from it, except as
+      section 2 allows;
+   c. distribute, publish, sublicense, sell, rent or host the Software;
+   d. incorporate any part of the Software into other software or services.
+
+4. Unauthorized use
+   Use beyond this license may constitute copyright infringement and may be
+   subject to the remedies available under applicable law.
+
+5. Third-party material
+   This license does not cover, and the Author claims no ownership of,
+   third-party material. That includes software dependencies, which remain
+   under their own licenses, and:
+   - documents, titles, metadata and API responses of the National Center for
+     Documents and Archives (NCAR), including the samples in
+     test/fixtures/ncar.
+
+6. Trademarks and affiliation
+   No trademark rights are granted. Names of other organizations and services
+   are used only to describe what the Software works with, belong to their
+   owners, and do not imply affiliation, sponsorship or endorsement.
+
+7. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+   PARTICULAR PURPOSE, TITLE AND NONINFRINGEMENT. TO THE EXTENT PERMITTED BY
+   LAW, THE AUTHOR IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
+   ARISING FROM THE SOFTWARE OR ITS USE.
+
+To ask for permission, contact the Author through
+https://github.com/amr-abdeltawab-ahmed.

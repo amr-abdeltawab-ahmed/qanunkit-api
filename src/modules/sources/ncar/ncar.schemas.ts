@@ -17,9 +17,7 @@ export const ncarApprove = z.object({
   approve_date: text,
 });
 
-export const ncarMarker = z
-  .object({ class: z.string(), title_ar: text, title_en: text })
-  .nullish();
+export const ncarMarker = z.object({ class: z.string(), title_ar: text, title_en: text }).nullish();
 
 export const ncarCategory = z.object({ id: z.coerce.number().int(), name_ar: nameAr, name_en: text });
 

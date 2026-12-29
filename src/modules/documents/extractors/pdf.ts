@@ -59,7 +59,12 @@ const COMMON_PUNCT = /[\u00A0\u00AB\u00BB\u2013\u2014\u2018\u2019\u201C\u201D\u2
  * NCAR printed edition: 28% such characters and 0% Arabic, vs 0.0% in real Arabic or English text.
  */
 export function looksGarbled(pages: PageText[], threshold = 0.08): boolean {
-  const chars = [...pages.map((p) => p.text).join("").replace(/\s+/g, "")];
+  const chars = [
+    ...pages
+      .map((p) => p.text)
+      .join("")
+      .replace(/\s+/g, ""),
+  ];
   if (chars.length < 50) return false;
   const odd = chars.filter((c) => LEGACY_GLYPH.test(c) && !COMMON_PUNCT.test(c)).length;
   return odd / chars.length > threshold;

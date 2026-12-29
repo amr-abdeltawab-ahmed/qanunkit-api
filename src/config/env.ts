@@ -6,13 +6,17 @@ if (process.env.NODE_ENV !== "production" && existsSync(".env")) {
   process.loadEnvFile(".env");
 }
 
-const bool = z
-  .enum(["true", "false", "1", "0"])
-  .transform((v) => v === "true" || v === "1");
+const bool = z.enum(["true", "false", "1", "0"]).transform((v) => v === "true" || v === "1");
 
-const csv = z
-  .string()
-  .transform((v) => v.split(",").map((s) => s.trim()).filter(Boolean));
+/** Number of reverse proxies in front of the API. "true" and "false" are accepted as 1 and 0. */
+const proxyHops = z.preprocess((v) => (v === "true" ? 1 : v === "false" ? 0 : v), z.coerce.number().int().min(0).max(10));
+
+const csv = z.string().transform((v) =>
+  v
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
 
 const int = (def: number, min = 0) => z.coerce.number().int().min(min).default(def);
 
@@ -22,7 +26,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url().default("redis://localhost:6379"),
   CORS_ORIGINS: csv.default([]),
-  TRUST_PROXY: bool.default(false),
+  TRUST_PROXY: proxyHops.default(0),
   RATE_LIMIT_MAX: int(60),
   RATE_LIMIT_WINDOW_SECONDS: int(60, 1),
 
@@ -34,7 +38,7 @@ const envSchema = z.object({
   /** Test-only escape hatch so the fixture server on 127.0.0.1 can be used. Never enable in production. */
   ALLOW_INSECURE_SOURCES: bool.default(false),
 
-  /** Off by default: serving extracted NCAR text to third parties needs NCAR authorization (PLAN §8.3, blocker B1). */
+  /** Off by default: serving extracted NCAR text to third parties needs NCAR's written authorization. */
   CONTENT_EXTRACTION_ENABLED: bool.default(false),
   /**
    * Where /search runs. auto: NCAR's search, falling back to the local metadata catalog when NCAR's
@@ -53,7 +57,10 @@ const envSchema = z.object({
   OCR_CONCURRENCY: int(1, 1),
   /** New extraction jobs are refused (503 QUEUE_BUSY) while this many are already waiting. */
   MAX_QUEUED_JOBS: int(100, 1),
-  OCR_LANGUAGES: z.string().regex(/^[a-z_]+(\+[a-z_]+)*$/).default("ara+eng"),
+  OCR_LANGUAGES: z
+    .string()
+    .regex(/^[a-z_]+(\+[a-z_]+)*$/)
+    .default("ara+eng"),
   OCR_TIMEOUT_MS: int(600_000, 1000),
   JOB_TIMEOUT_MS: int(900_000, 1000),
   OCR_MIN_CHARS_PER_PAGE: int(40),

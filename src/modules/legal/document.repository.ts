@@ -143,7 +143,9 @@ export async function searchCatalog(sourceCode: string, f: SearchFilters): Promi
  * title starts with the query > contains the exact phrase > contains every word; ties newest first. Ranks the (small) matching id set in memory, then loads one page.
  */
 async function rankedCatalogPage(where: Prisma.LegalDocumentWhereInput, f: SearchFilters): Promise<{ rows: DocumentRow[]; total: number }> {
-  const phrase = matchKey(f.q ?? "").replace(/\s+/g, " ").trim();
+  const phrase = matchKey(f.q ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
   const candidates = await prisma.legalDocument.findMany({ where, select: { id: true, title: true, publicationDate: true } });
   const score = (title: string) => {
     const key = matchKey(title);

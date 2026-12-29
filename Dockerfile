@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- base ----------
-FROM node:24-bookworm-slim AS base
+FROM node:24-trixie-slim AS base
 WORKDIR /app
 
 # ---------- dependencies (incl. dev, for build/test/migrate) ----------
@@ -21,7 +21,12 @@ RUN npm run build
 # ---------- production dependencies only ----------
 FROM base AS prod-deps
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+# @prisma/client pulls in the Prisma CLI and TypeScript as optional peers. The running services never use them.
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force \
+ && cd node_modules \
+ && rm -rf prisma typescript @typescript @electric-sql effect elkjs \
+      @prisma/config @prisma/dev @prisma/engines @prisma/engines-version @prisma/fetch-engine \
+      @prisma/get-platform @prisma/query-plan-executor @prisma/streams-local @prisma/studio-core
 
 # ---------- OCR toolchain (worker + tests only; the API image stays small) ----------
 FROM base AS ocr
@@ -33,6 +38,8 @@ RUN apt-get update \
 # ---------- API ----------
 FROM base AS api
 ENV NODE_ENV=production
+# npm and yarn are not needed at run time and carry their own vulnerable dependencies.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./
@@ -45,6 +52,8 @@ CMD ["node", "dist/server.js"]
 # ---------- worker ----------
 FROM ocr AS worker
 ENV NODE_ENV=production
+# npm and yarn are not needed at run time and carry their own vulnerable dependencies.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json ./

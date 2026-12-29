@@ -2,6 +2,7 @@ import { toWesternDigits } from "./hijri.js";
 
 // Invisible characters that break matching: C0/C1 controls except tab/newline (e.g. NULs emitted for
 // glyphs missing from a PDF font), bidi marks/embeddings/isolates, zero-width chars, BOM, soft hyphen.
+// oxlint-disable-next-line no-control-regex -- removing control characters is the point
 const INVISIBLE_CONTROLS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD]/g;
 // Tatweel used as elongation between letters (المـــادة). A trailing one marks an abbreviation (هـ) and is kept.
 const KASHIDA = /(?<=\p{L})\u0640+(?=\p{L})/gu;

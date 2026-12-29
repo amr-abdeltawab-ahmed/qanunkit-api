@@ -37,9 +37,19 @@ describe("URL allowlist (production settings)", () => {
   });
 
   it.each([
-    ["127.0.0.1", true], ["10.1.2.3", true], ["172.20.0.1", true], ["192.168.1.1", true], ["169.254.169.254", true],
-    ["100.64.0.1", true], ["::1", true], ["fd00::1", true], ["fe80::1", true], ["::ffff:127.0.0.1", true],
-    ["8.8.8.8", false], ["66.9.128.33", false], ["2001:4860:4860::8888", false],
+    ["127.0.0.1", true],
+    ["10.1.2.3", true],
+    ["172.20.0.1", true],
+    ["192.168.1.1", true],
+    ["169.254.169.254", true],
+    ["100.64.0.1", true],
+    ["::1", true],
+    ["fd00::1", true],
+    ["fe80::1", true],
+    ["::ffff:127.0.0.1", true],
+    ["8.8.8.8", false],
+    ["66.9.128.33", false],
+    ["2001:4860:4860::8888", false],
   ])("isPrivateAddress(%s) = %s", (ip, expected) => {
     expect(isPrivateAddress(ip)).toBe(expected);
   });
@@ -73,7 +83,11 @@ describe("withDownload against a local source", () => {
   it("cleans up even when processing throws", async () => {
     allowLocal();
     const before = tempDirs();
-    await expect(withDownload(`${ncar.url}/files/text-ar.pdf`, async () => { throw new Error("boom"); })).rejects.toThrow("boom");
+    await expect(
+      withDownload(`${ncar.url}/files/text-ar.pdf`, async () => {
+        throw new Error("boom");
+      }),
+    ).rejects.toThrow("boom");
     expect(tempDirs()).toBe(before);
   });
 
@@ -86,7 +100,9 @@ describe("withDownload against a local source", () => {
   it("enforces the size limit while streaming and from Content-Length", async () => {
     allowLocal();
     await expect(withDownload(`${ncar.url}/files/huge`, async () => 0, { maxBytes: 1024 * 1024 })).rejects.toMatchObject({ code: "DOWNLOAD_TOO_LARGE" });
-    await expect(withDownload(`${ncar.url}/files/declared-huge`, async () => 0, { maxBytes: 1024 * 1024 })).rejects.toMatchObject({ code: "DOWNLOAD_TOO_LARGE" });
+    await expect(withDownload(`${ncar.url}/files/declared-huge`, async () => 0, { maxBytes: 1024 * 1024 })).rejects.toMatchObject({
+      code: "DOWNLOAD_TOO_LARGE",
+    });
   });
 
   it("bounds the total download time even when the source keeps trickling bytes", async () => {

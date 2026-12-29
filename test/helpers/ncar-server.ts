@@ -61,7 +61,8 @@ export async function startFakeNcar(): Promise<FakeNcar> {
     if (path.startsWith(API)) {
       const route = path.slice(API.length);
       if (route.startsWith("documents/document-search/") && req.method === "POST") {
-        if (searchBroken) return json({ data: [{}], status: 0, messages: [402, "An error occurred, try again.", "An error occurred, try again.", {}], dataLength: "" });
+        if (searchBroken)
+          return json({ data: [{}], status: 0, messages: [402, "An error occurred, try again.", "An error occurred, try again.", {}], dataLength: "" });
         return json(loadJson("ncar/list.json"));
       }
       if (route.startsWith("documents/list/")) return json(loadJson("ncar/list.json"));
@@ -76,9 +77,7 @@ export async function startFakeNcar(): Promise<FakeNcar> {
       if (list) return req.method === "POST" ? json(loadJson(list[1])) : json({ message: "The GET method is not supported for this route." }, 405);
       if (route.startsWith("documents/document/")) {
         const doc = loadJson<NcarEnvelope<Record<string, unknown>>>("ncar/details.json");
-        const files = Object.fromEntries(
-          Object.entries(details).map(([k, v]) => [k, typeof v === "string" && v.startsWith("/") ? `${base}${v}` : v]),
-        );
+        const files = Object.fromEntries(Object.entries(details).map(([k, v]) => [k, typeof v === "string" && v.startsWith("/") ? `${base}${v}` : v]));
         return json({ ...doc, data: { ...doc.data, ...files } });
       }
       return json({ status: 0, messages: ["not found"] }, 404);
@@ -105,7 +104,9 @@ export async function startFakeNcar(): Promise<FakeNcar> {
     }
     if (path === "/files/ncar-logo") {
       // What live NCAR returns for versions it does not have: its logo, as a PNG (200 OK).
-      res.writeHead(200, { "content-type": "image/png" }).end(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(2048)]));
+      res
+        .writeHead(200, { "content-type": "image/png" })
+        .end(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(2048)]));
       return;
     }
     const file = /^\/files\/([\w.-]+)$/.exec(path)?.[1];

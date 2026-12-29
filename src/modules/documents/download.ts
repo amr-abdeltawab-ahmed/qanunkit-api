@@ -30,10 +30,26 @@ const MAX_REDIRECTS = 3;
 
 const privateRanges = new BlockList();
 for (const [net, prefix] of [
-  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16],
-  ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["224.0.0.0", 4], ["240.0.0.0", 4],
-] as const) privateRanges.addSubnet(net, prefix, "ipv4");
-for (const [net, prefix] of [["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["ff00::", 8]] as const) {
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4],
+] as const)
+  privateRanges.addSubnet(net, prefix, "ipv4");
+for (const [net, prefix] of [
+  ["::", 128],
+  ["::1", 128],
+  ["fc00::", 7],
+  ["fe80::", 10],
+  ["ff00::", 8],
+] as const) {
   privateRanges.addSubnet(net, prefix, "ipv6");
 }
 
@@ -114,11 +130,7 @@ async function fetchStream(url: URL, timeoutMs: number, signal?: AbortSignal): P
  * Downloads an approved source file into a fresh private temp directory, runs `fn` on it, and
  * always removes the directory afterwards. The URL never influences the local file name.
  */
-export async function withDownload<T>(
-  rawUrl: string,
-  fn: (file: DownloadedFile) => Promise<T>,
-  opts: DownloadOptions = {},
-): Promise<T> {
+export async function withDownload<T>(rawUrl: string, fn: (file: DownloadedFile) => Promise<T>, opts: DownloadOptions = {}): Promise<T> {
   const url = assertAllowedUrl(rawUrl);
   const maxBytes = opts.maxBytes ?? env.MAX_DOWNLOAD_BYTES;
   const timeoutMs = opts.timeoutMs ?? env.DOWNLOAD_TIMEOUT_MS;

@@ -6,8 +6,8 @@
 #   sh scripts/check-ncar.sh > ncar-$(hostname).txt
 #
 # It makes at most 5 small requests to ncar.gov.sa (homepage + 4 public API calls the website itself
-# makes) and 1 request to ipinfo.io to record this host's public IP/country (set NO_EGRESS_LOOKUP=1
-# to skip). Nothing is downloaded beyond the first bytes of each JSON reply.
+# makes). Set EGRESS_LOOKUP=1 to also record this host's public IP and country, which asks
+# ipinfo.io. Nothing is downloaded beyond the first bytes of each JSON reply.
 set -u
 
 HOST="${NCAR_HOST:-ncar.gov.sa}"
@@ -16,12 +16,14 @@ API="$BASE/api/index.php/api"
 T="${TIMEOUT:-15}"
 UA="${NCAR_USER_AGENT:-QanunKitAPI/1.0 connectivity-check}"
 FAIL=0
+OUT=$(mktemp) || exit 2
+trap 'rm -f "$OUT"' EXIT
 
 say() { printf '%-22s %s\n' "$1" "$2"; }
 
 say "time_utc" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 say "host" "$(hostname 2>/dev/null || echo unknown)"
-if [ "${NO_EGRESS_LOOKUP:-}" != "1" ]; then
+if [ "${EGRESS_LOOKUP:-}" = "1" ]; then
   say "egress" "$(curl -s -m 10 https://ipinfo.io/json | tr -d '\n ' | sed -n 's/.*"ip":"\([^"]*\)".*"country":"\([^"]*\)".*"org":"\([^"]*\)".*/ip=\1 country=\2 org=\3/p')"
 fi
 
@@ -38,24 +40,23 @@ probe() { # name method url [json-body]
   [ "$name" = "homepage" ] && accept='text/html'
   if [ -n "$body" ]; then
     out=$(curl -sS -m "$T" --connect-timeout "$T" -A "$UA" -H "Accept: $accept" -H 'Accept-Language: ar' -H 'Content-Type: application/json' \
-      -X "$method" --data "$body" -o /tmp/ncar-check.$$ -w '%{http_code} %{time_connect} %{time_total} %{content_type}' "$url" 2>/dev/null)
+      -X "$method" --data "$body" -o "$OUT" -w '%{http_code} %{time_connect} %{time_total} %{content_type}' "$url" 2>/dev/null)
   else
     out=$(curl -sS -m "$T" --connect-timeout "$T" -A "$UA" -H "Accept: $accept" -H 'Accept-Language: ar' \
-      -X "$method" -o /tmp/ncar-check.$$ -w '%{http_code} %{time_connect} %{time_total} %{content_type}' "$url" 2>/dev/null)
+      -X "$method" -o "$OUT" -w '%{http_code} %{time_connect} %{time_total} %{content_type}' "$url" 2>/dev/null)
   fi
   rc=$?
   case $rc in
     0)  code=${out%% *}
         # NCAR's envelope is {"data":…,"status":1,"messages":…}; status comes after the data.
-        envelope=$(tr -d '\n' < /tmp/ncar-check.$$ 2>/dev/null | grep -o '"status":[ ]*1[,}]' | head -1)
+        envelope=$(tr -d '\n' < "$OUT" 2>/dev/null | grep -o '"status":[ ]*1[,}]' | head -1)
         if [ "$code" = "200" ] && { [ "$name" = "homepage" ] || [ -n "$envelope" ]; }; then say "$name" "OK ($out)"
-        else say "$name" "HTTP-ERROR ($out) first bytes: $(head -c 120 /tmp/ncar-check.$$ | tr -d '\n')"; FAIL=1; fi ;;
+        else say "$name" "HTTP-ERROR ($out) first bytes: $(head -c 120 "$OUT" | tr -d '\n')"; FAIL=1; fi ;;
     7)  say "$name" "TCP-REFUSED (host answered with RST: port closed or actively rejected)"; FAIL=1 ;;
     28) say "$name" "TIMEOUT after ${T}s (no answer: packets silently dropped — filtering, or host down)"; FAIL=1 ;;
     35|60) say "$name" "TLS-FAILURE (curl exit $rc)"; FAIL=1 ;;
     *)  say "$name" "FAIL (curl exit $rc)"; FAIL=1 ;;
   esac
-  rm -f /tmp/ncar-check.$$
 }
 
 probe homepage     GET  "$BASE/"

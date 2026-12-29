@@ -3,9 +3,7 @@ const EXTENDED_ARABIC_INDIC = /[\u06F0-\u06F9]/g; // ۰-۹ (Persian/Urdu forms)
 
 /** Converts Arabic-Indic and extended Arabic-Indic digits to Western digits. */
 export function toWesternDigits(input: string): string {
-  return input
-    .replace(ARABIC_INDIC, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(EXTENDED_ARABIC_INDIC, (d) => String(d.charCodeAt(0) - 0x06f0));
+  return input.replace(ARABIC_INDIC, (d) => String(d.charCodeAt(0) - 0x0660)).replace(EXTENDED_ARABIC_INDIC, (d) => String(d.charCodeAt(0) - 0x06f0));
 }
 
 export interface HijriDate {
@@ -24,8 +22,7 @@ export function parseHijri(input: string | null | undefined): HijriDate | null {
   return { year, month, day };
 }
 
-export const formatHijri = (h: HijriDate): string =>
-  `${h.year}/${String(h.month).padStart(2, "0")}/${String(h.day).padStart(2, "0")}`;
+export const formatHijri = (h: HijriDate): string => `${h.year}/${String(h.month).padStart(2, "0")}/${String(h.day).padStart(2, "0")}`;
 
 const umalqura = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn", {
   timeZone: "UTC",

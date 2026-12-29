@@ -35,10 +35,7 @@ export function isImage(head: Buffer): boolean {
 export const placeholderError = () =>
   new AppError("NO_DOCUMENT_FILE", "The source has no file for this version of the document (it returned a placeholder image).");
 
-export async function detectFormatFromBuffer(
-  head: Buffer,
-  readAll: () => Promise<Buffer>,
-): Promise<DocumentFormat> {
+export async function detectFormatFromBuffer(head: Buffer, readAll: () => Promise<Buffer>): Promise<DocumentFormat> {
   if (isImage(head)) throw placeholderError();
 
   // PDF header may appear anywhere in the first 1024 bytes (PDF 32000-1 §7.5.2 tolerance).
@@ -51,7 +48,12 @@ export async function detectFormatFromBuffer(
     throw new AppError("UNSUPPORTED_FORMAT", "The archive is not a Word (DOCX) document.");
   }
 
-  const text = head.toString("utf8").replace(/^\uFEFF/, "").trimStart().slice(0, 2048).toLowerCase();
+  const text = head
+    .toString("utf8")
+    .replace(/^\uFEFF/, "")
+    .trimStart()
+    .slice(0, 2048)
+    .toLowerCase();
   if (/^<(!doctype html|html|head|body|div|p|section|article|table|span|h[1-6])\b/.test(text) || text.includes("<html")) {
     return "html";
   }

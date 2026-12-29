@@ -43,7 +43,12 @@ const OCR_WARNING = "OCR output from a scanned document: it may contain recognit
 /** Normalizes extracted text, detects structure and attaches attribution. Empty output is a failure. */
 export function buildContent(target: ContentTarget, result: ExtractionResult): DocumentContent {
   const pages = result.pages?.map((p) => ({ pageNumber: p.pageNumber, text: normalizeArabicText(p.text) })) ?? null;
-  const text = pages ? pages.map((p) => p.text).join("\n\n").trim() : normalizeArabicText(result.text);
+  const text = pages
+    ? pages
+        .map((p) => p.text)
+        .join("\n\n")
+        .trim()
+    : normalizeArabicText(result.text);
   if (text.replace(/\s/g, "").length === 0) {
     throw new AppError("DOCUMENT_EXTRACTION_FAILED", "No text could be extracted from the document.");
   }
@@ -79,5 +84,4 @@ export async function processRemoteDocument(
   return buildContent(target, result);
 }
 
-export const processInlineHtml = (target: ContentTarget, html: string): DocumentContent =>
-  buildContent(target, extractHtmlString(html));
+export const processInlineHtml = (target: ContentTarget, html: string): DocumentContent => buildContent(target, extractHtmlString(html));
