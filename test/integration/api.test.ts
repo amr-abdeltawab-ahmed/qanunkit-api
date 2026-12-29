@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { Worker } from "bullmq";
+import { UnrecoverableError, Worker } from "bullmq";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
@@ -422,6 +422,16 @@ describe.skipIf(!infraUp)("API integration", () => {
       const queue = new Queue(CATALOG_QUEUE, { connection: bullConnection });
       try {
         expect((await queue.getJobSchedulers()).map((s) => s.key)).toContain("ncar-catalog");
+        expect(await queue.getJob("catalog-sync-startup")).toBeDefined();
+
+        // A first sync that failed must not block the next start.
+        const failing = new Worker(CATALOG_QUEUE, null, { connection: bullConnection });
+        for (let job = await failing.getNextJob("t"); job; job = await failing.getNextJob("t")) {
+          await job.moveToFailed(new UnrecoverableError("source down"), "t", false);
+        }
+        await failing.close();
+        expect(await queue.getJob("catalog-sync-startup")).toBeUndefined();
+        await scheduleCatalogSync(null);
         expect(await queue.getJob("catalog-sync-startup")).toBeDefined();
       } finally {
         await queue.obliterate({ force: true });

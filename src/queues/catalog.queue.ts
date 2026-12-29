@@ -20,7 +20,8 @@ export async function scheduleCatalogSync(lastSyncedAt: Date | null): Promise<vo
     const opts = { attempts: 3, backoff: { type: "exponential", delay: 60_000 }, removeOnComplete: true, removeOnFail: { age: 7 * 24 * 3600 } };
     await queue.upsertJobScheduler(SCHEDULER_ID, { every }, { name: "sync", opts });
     if (!lastSyncedAt || Date.now() - lastSyncedAt.getTime() > every) {
-      await queue.add("sync", {}, { ...opts, jobId: "catalog-sync-startup" });
+      // Not kept after a failure: a job with the same id would stop the next start from trying again.
+      await queue.add("sync", {}, { ...opts, jobId: "catalog-sync-startup", removeOnFail: true });
     }
   } finally {
     await queue.close();
