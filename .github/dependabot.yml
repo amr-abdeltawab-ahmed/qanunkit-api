@@ -18,9 +18,17 @@ updates:
     directory: /
     schedule: { interval: monthly }
     cooldown: { default-days: 7 }
+    # A new major version needs testing and a migration plan first.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message: { prefix: build }
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: monthly }
     cooldown: { default-days: 7 }
+    # A new major version needs testing and a migration plan first.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     commit-message: { prefix: build }
