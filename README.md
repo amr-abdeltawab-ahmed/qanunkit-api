@@ -8,7 +8,7 @@
 > [!IMPORTANT]
 > This is an independent project, not affiliated with or endorsed by NCAR or any other government entity. **NCAR is the authoritative source**, and every document links to it. Extracted text is machine-generated and is not verified legal text.
 >
-> Version 0.1.0 is a **pre-release**. The live NCAR integration has not been independently verified, and automated tests use a local stand-in for NCAR.
+> Version 0.1.1 is a **pre-release**. The live NCAR integration has not been independently verified, and automated tests use a local stand-in for NCAR.
 >
 > **Content extraction is off by default.** NCAR's terms, as last read (2023 text), allow downloading and linking but not reproducing documents on another site. Turn it on only with NCAR's authorization ([details](#ncar-integration-and-limitations)).
 

@@ -21,7 +21,7 @@ export const openApiDocument = {
   openapi: "3.1.0",
   info: {
     title: "QanunKit — Saudi Legal Search API",
-    version: "0.1.0",
+    version: "0.1.1",
     description:
       "Search Saudi laws and regulations published by the National Center for Documents and Archives (NCAR, ncar.gov.sa) " +
       "and read document content on demand. NCAR is the authoritative source: every response links to it. " +
