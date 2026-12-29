@@ -133,3 +133,7 @@ describe("buildContent", () => {
     expect(() => buildContent(target, { format: "html", method: "html", text: " \n " })).toThrow(expect.objectContaining({ code: "DOCUMENT_EXTRACTION_FAILED" }));
   });
 });
+
+it("reads deeply nested HTML without overflowing the call stack", () => {
+  expect(extractHtmlString("<div>".repeat(50_000) + "نص").text.trim()).toBe("نص");
+});

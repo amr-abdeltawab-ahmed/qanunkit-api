@@ -1,11 +1,24 @@
 node_modules/
 dist/
 src/generated/
+coverage/
+*.log
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
-coverage/
-*.log
+.idea/
+.vscode/
+.DS_Store
+*:Zone.Identifier
+
+# Real NCAR documents are downloaded for tests, never committed
 test/fixtures/real/
-/docs
-/.claude
+
+# Private keys, dumps and local notes
+*.pem
+*.key
+*.dump
+backup*.sql
+/docs/
+/.claude/
